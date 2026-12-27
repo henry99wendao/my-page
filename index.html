@@ -1234,6 +1234,17 @@ table.tb.et2{border:1px solid #DCE5F0;border-radius:0;border-spacing:0;overflow:
 .qmiss button:hover{background:var(--qrd);color:#fff}
 .qmiss button.mod{border-color:var(--qpl);color:var(--qpur)}
 .qmiss button.mod:hover{background:var(--qpur);color:#fff}
+.qmiss button.empty{border-color:#CBD5E1;color:#5B6B82}
+.qmiss button.empty:hover{background:#5B6B82;color:#fff}
+/* 描述段后继续追加条件分支 / 空描述段 */
+.qdn.empty{background:#F7F9FC;border:1.5px dashed #B9C7DA;border-color:#B9C7DA}
+.qdn.empty .dt{background:#64748B}
+.qdn.empty .dx{background:#FBFDFE;border-color:#E3E9F1;color:#7A8AA3;font-style:italic}
+.qnext{position:relative;margin:4px 0 2px 16px;padding-left:14px;border-left:2px dashed #A9C4EC}
+.qnext:before{content:'↳ 后续条件';position:absolute;left:8px;top:-10px;font-size:9px;color:#4A6DA8;background:#F8FAFD;padding:0 4px;border-radius:3px}
+.qmn.desc.empty{background:#F7F9FC;border:1.5px dashed #B9C7DA;color:#5B6B82}
+.qmn.desc.empty b{color:#64748B}
+.qmn.desc.empty span{color:#8A99AE}
 .qr{background:#fff;border-left:1px solid var(--qline);display:flex;flex-direction:column;overflow:hidden}
 /* 思维导图模式：右栏变为浮层抽屉，画布占满整行 */
 .qbody.mind{grid-template-columns:224px 1fr;position:relative}
@@ -6946,6 +6957,8 @@ function QC(text, branches){ return { type:'cond', text, branches: branches || [
 function QB(label, kind, node){ return { label, kind, node:node || null }; }
 function QD(title, content, o){ return Object.assign({ type:'desc', title, content, params:qParams(content) }, o || {}); }
 function QR(mid, title){ return { type:'ref', moduleId:mid, title:title || '' }; }
+/* 空描述段：作为无正文的条件出口；作业端条件选择识别到后自动跳过该条件选择 */
+function QE(){ return { type:'desc', title:'空描述段', content:'', params:[], empty:true, concl:'', score:null, dak:'' }; }
 
 /* ---- 模块库（引用处改一处、全部同步）---- */
 const QMODS = [
@@ -7249,7 +7262,7 @@ const QCFG = { version:'3.0', layers: [
 function qLayer(id){ return QCFG.layers.find(l => l.id === id) || QCFG.layers[0]; }
 function qTarget(lid, tid){ const l = qLayer(lid); return l.targets.find(t => t.id === tid) || l.targets[0]; }
 function qPara(lid, tid, pi){ const t = qTarget(lid, tid); return t.paragraphs[pi] || t.paragraphs[0] || null; }
-function qWalk(n, fn){ if(!n) return; fn(n); if(n.type === 'cond') (n.branches || []).forEach(b => qWalk(b.node, fn)); }
+function qWalk(n, fn){ if(!n) return; fn(n); if(n.type === 'cond') (n.branches || []).forEach(b => qWalk(b.node, fn)); if(n.next) qWalk(n.next, fn); }
 function qCount(n){ let c = 0; qWalk(n, x => { if(x.type === 'desc') c++; }); return c; }
 function qConds(n){ let c = 0; qWalk(n, x => { if(x.type === 'cond') c++; }); return c; }
 function qMissing(n){ let c = 0; qWalk(n, x => { if(x.type === 'cond') (x.branches || []).forEach(b => { if(!b.node) c++; }); }); return c; }
@@ -7568,15 +7581,16 @@ function qIndex(){
   QN = {}; QSEQ = 0;
   qEnsureAll();
   QCFG.layers.forEach(l => l.targets.forEach(t => t.paragraphs.forEach(p => {
-    const reg = (n, parent, branch) => {
+    const reg = (n, parent, branch, nextOf) => {
       if(!n) return;
       n._id = 'q' + (++QSEQ);
-      QN[n._id] = { n, parent: parent || null, branch: branch || null, para:p, target:t, layer:l };
+      QN[n._id] = { n, parent: parent || null, branch: branch || null, nextOf: nextOf || null, para:p, target:t, layer:l };
       if(n.type === 'cond') (n.branches || []).forEach(b => {
         b._bid = 'b' + (++QSEQ);
         QN[b._bid] = { branchObj:b, cond:n, para:p, target:t, layer:l };
         reg(b.node, n, b);
       });
+      if(n.next) reg(n.next, parent, branch, n._id);
     };
     reg(p.tree, null, null);
   })));
@@ -7806,6 +7820,10 @@ function qvScan(n, ctx, T, out){
   if(n.type === 'desc'){
     out.st.descs++;
     const c = String(n.content || '').trim(), nm = String(n.title || '').trim();
+    if(n.empty){
+      qvScan(n.next, ctx, T, out);
+      return;
+    }
     if(!c) qvIssue(out.issues, 'err', ctx, '描述段「' + (nm || '未命名') + '」正文为空，生成的测评记录没有内容', n._id);
     if(!nm) qvIssue(out.issues, 'warn', ctx, '描述段没有标题', n._id);
     if(!n.concl) qvIssue(out.issues, 'warn', ctx, '描述段「' + (nm || '未命名') + '」没有设置结论，作业端无法回填符合情况', n._id);
@@ -7832,6 +7850,7 @@ function qvScan(n, ctx, T, out){
       const name = t.slice(1, -1);
       if(!qvImgOk(T, name)) qvIssue(out.issues, 'warn', ctx, '图位 #' + name + '# 未在「图片上传」登记，作业端可能漏拍', n._id);
     });
+    qvScan(n.next, ctx, T, out);
     return;
   }
   if(n.type === 'ref'){
@@ -7840,6 +7859,7 @@ function qvScan(n, ctx, T, out){
     if(!m) qvIssue(out.issues, 'err', ctx, '引用的模块「' + n.moduleId + '」不存在', n._id);
     else if(!qCount(m.tree)) qvIssue(out.issues, 'err', ctx, '引用模块「' + m.name + '」没有任何出口', n._id);
     if(m && !out.refs[n.moduleId]) out.refs[n.moduleId] = ctx;
+    qvScan(n.next, ctx, T, out);
     return;
   }
 }
@@ -7856,7 +7876,10 @@ function qvPathsOf(P){
       brs.forEach(b => walk(b.node, chain.concat([{ text:tx, label:String(b.label || '未命名分支'), bid:b._bid }]), seen.concat([tx]), mod));
       return;
     }
-    if(n.type === 'desc'){ out.push({ chain:chain, desc:n, missing:false, mod:mod }); return; }
+    if(n.type === 'desc'){
+      if(n.next){ walk(n.next, chain.concat([{ text:'↳ 后续', label:n.empty ? '空描述段' : (n.title || '描述段') }]), seen, mod); return; }
+      out.push({ chain:chain, desc:n, missing:false, mod:mod, empty:!!n.empty }); return;
+    }
     if(n.type === 'ref'){
       const m = qMod(n.moduleId);
       if(!m){ out.push({ chain:chain.concat([{ text:'⇄ ' + n.moduleId, label:'模块不存在' }]), desc:null, missing:true, mod:mod }); return; }
@@ -9328,7 +9351,10 @@ function qMindShadowTree(node, refId){
         branches:(n.branches || []).map(b => ({ label:b.label, kind:b.kind, _bid:refId + '~b' + (++c.n), node:clone(b.node) })) };
     }
     if(n.type === 'ref') return { type:'ref', moduleId:n.moduleId, title:n.title, _id:id, _mv:refId };
-    return { type:'desc', title:n.title, content:n.content, concl:n.concl, score:n.score, dak:n.dak, _id:id, _mv:refId };
+    const d = { type:'desc', title:n.title, content:n.content, concl:n.concl, score:n.score, dak:n.dak, _id:id, _mv:refId };
+    if(n.empty) d.empty = true;
+    if(n.next) d.next = clone(n.next);
+    return d;
   };
   return clone(node);
 }
@@ -9336,14 +9362,20 @@ function qMindShadowTree(node, refId){
 function qTreeHtml(n){
   if(!n) return '<div class="qmiss"><span>根节点为空</span><button onclick="qAddTop(\'cond\')">＋ 条件</button><button onclick="qAddTop(\'desc\')">＋ 描述</button><button class="mod" onclick="qRefTop()">＋ 模块</button></div>';
   if(n.type === 'desc'){
-    const ps = n.params || [];
-    return '<div class="qdn ' + (S.cfgSel === n._id ? 'sel' : '') + '" data-nid="' + n._id + '" onclick="qSel(\'' + n._id + '\')" ondragover="qDragOver(event)" ondragleave="qDragLeave(event)" ondrop="qDropEv(event,\'' + n._id + '\')">'
-      + '<span class="dt">描述</span><div class="db"><div class="di">' + esc(n.title || '描述段') + '</div>'
-      + '<div class="dx">' + qMark(n.content) + '</div>'
+    const ps = n.params || [], isE = !!n.empty;
+    return '<div class="qdn ' + (isE ? 'empty ' : '') + (S.cfgSel === n._id ? 'sel' : '') + '" data-nid="' + n._id + '" onclick="qSel(\'' + n._id + '\')" ondragover="qDragOver(event)" ondragleave="qDragLeave(event)" ondrop="qDropEv(event,\'' + n._id + '\')">'
+      + '<span class="dt">' + (isE ? '空描述' : '描述') + '</span><div class="db"><div class="di">' + esc(n.title || (isE ? '空描述段' : '描述段'))
+      + (isE ? ' <em style="font-style:normal;font-size:9.5px;color:#64748B;font-weight:400">· 无正文出口，作业端自动跳过</em>' : '') + '</div>'
+      + (isE ? '<div class="dx">（无正文内容）</div>' : '<div class="dx">' + qMark(n.content) + '</div>')
       + '<div class="dp">' + ps.map(p => '<span class="qdp ' + (p.type === 'image' ? 'img' : p.type === 'logic' ? 'pur' : p.type === 'text' ? 'tx' : '') + '">' + (p.type === 'image' ? '# ' : '') + esc(p.name) + '</span>').join('')
       + '</div></div>'
-      + '<span class="qops"><button class="qop" title="编辑" onclick="qEdit(\'' + n._id + '\')">✎</button>'
-      + '<button class="qop del" title="删除" onclick="qDel(\'' + n._id + '\')">×</button></span></div>';
+      + '<span class="qops">'
+      + '<button class="qop" title="在此描述段后继续添加条件分支" onclick="event.stopPropagation();qAddNextCond(\'' + n._id + '\')">◇</button>'
+      + '<button class="qop" title="追加空描述段（无正文出口）" onclick="event.stopPropagation();qAddNextEmpty(\'' + n._id + '\')">◌</button>'
+      + (isE ? '<button class="qop" title="转为普通描述段" onclick="event.stopPropagation();qEmptyToDesc(\'' + n._id + '\')">↗</button>' : '')
+      + '<button class="qop" title="编辑" onclick="event.stopPropagation();qEdit(\'' + n._id + '\')">✎</button>'
+      + '<button class="qop del" title="删除" onclick="event.stopPropagation();qDel(\'' + n._id + '\')">×</button></span></div>'
+      + (n.next ? '<div class="qnext">' + qTreeHtml(n.next) + '</div>' : '');
   }
   if(n.type === 'ref'){
     const m = qMod(n.moduleId);
@@ -9374,6 +9406,7 @@ function qTreeHtml(n){
       + (b.node ? qTreeHtml(b.node)
         : '<div class="qmiss" ondragover="qDragOver(event)" ondragleave="qDragLeave(event)" ondrop="qDropEv(event,\'' + b._bid + '\')"><span>未配置出口</span><button onclick="qSetNode(\'' + b._bid + '\',\'cond\')">＋ 子条件</button>'
           + '<button onclick="qSetNode(\'' + b._bid + '\',\'desc\')">＋ 描述段</button>'
+          + '<button class="empty" onclick="qSetNode(\'' + b._bid + '\',\'empty\')">＋ 空描述段</button>'
           + '<button class="mod" onclick="event.stopPropagation();qPickMod(\'' + b._bid + '\')">＋ 引用模块</button></div>')
       + '</div>';
   }).join('');
@@ -9399,6 +9432,7 @@ function qTreeFindNode(id){
     if(!n || hit) return;
     if(n._id === id){ hit = { node:n, branch }; return; }
     if(n.type === 'cond') (n.branches || []).forEach(b => walk(b.node, b));
+    if(n.next) walk(n.next, branch);
   })(P.tree, null);
   return hit;
 }
@@ -9422,6 +9456,7 @@ function qTreeSubIds(node){
     if(!n) return;
     if(n._id) out.push(n._id);
     if(n.type === 'cond') (n.branches || []).forEach(b => walk(b.node));
+    if(n.next) walk(n.next);
   })(node);
   return out;
 }
@@ -9632,6 +9667,7 @@ function qCloneNode(n){
     if(!x || typeof x !== 'object') return;
     delete x._id;
     if(x.type === 'cond') (x.branches || []).forEach(b => { delete b._bid; strip(b.node); });
+    if(x.next) strip(x.next);
   })(c);
   return c;
 }
@@ -9712,7 +9748,8 @@ function qEditBody(){
         + '<label class="qlabel">分支名称</label><input class="qinp" value="' + esc(mm.branch ? mm.branch.label : '') + '" onchange="qSetBranchLabel(\'' + bid + '\',this.value);qMindMount()">'
         + '<div class="qhint">该分支还没有内容，作业端会提示<b>遗漏</b>。右键或点下面按钮生成：</div>'
         + '<button class="qbtn" style="width:100%;margin-top:6px" onclick="qMindAct(\'child\')">＋ 子条件</button>'
-        + '<button class="qbtn" style="width:100%;margin-top:4px" onclick="qMindAct(\'desc\')">＋ 描述段</button>';
+        + '<button class="qbtn" style="width:100%;margin-top:4px" onclick="qMindAct(\'desc\')">＋ 描述段</button>'
+        + '<button class="qbtn" style="width:100%;margin-top:4px" onclick="qSetNode(\'' + bid + '\',\'empty\')">＋ 空描述段</button>';
     } else if(!r) body = '<div class="qselbox">在条件树 / 思维导图里点任意节点，这里显示可编辑属性。<br><br>组件库 / 参数库 / 模块库已移到<b>编辑区下方</b>，支持点击插入或直接拖到节点上。</div>';
     else if(r.branchObj){
       body = '<div class="qblk-t">编辑 · 分支</div>'
@@ -9726,6 +9763,13 @@ function qEditBody(){
         + '<label class="qlabel">分支（' + r.n.branches.length + '）</label>'
         + r.n.branches.map(b => '<div class="qprow"><input class="qinp" value="' + esc(b.label) + '" oninput="qSetBranchLabel(\'' + b._bid + '\',this.value)" onchange="if(S.cfgMode!==\'mind\')renderCfg2()"><button class="qop del" onclick="qDelBranch(\'' + b._bid + '\')">×</button></div>').join('')
         + '<button class="qbtn" style="width:100%;margin-top:6px" onclick="qAddBranch(\'' + S.cfgSel + '\')">＋ 新增分支</button>';
+    } else if(r.n.type === 'desc' && r.n.empty){
+      body = '<div class="qblk-t">编辑 · 空描述段</div>'
+        + '<label class="qlabel">标题</label><input class="qinp" value="' + esc(r.n.title || '空描述段') + '" oninput="qSetDesc(\'' + S.cfgSel + '\',\'title\',this.value)" onchange="if(S.cfgMode!==\'mind\')renderCfg2()">'
+        + '<div class="qhint">该出口<b>无描述正文</b>，用于没有描述段的条件出口。作业端「操作指引 → 条件选择」识别到空描述段后会<b>自动跳过该条件选择</b>。</div>'
+        + (r.n.next ? '<div class="qhint">已挂接后续节点，命中后将继续展示后续描述段内容。</div>'
+          : '<button class="qbtn" style="width:100%;margin-top:6px" onclick="qAddNextCond(\'' + S.cfgSel + '\')">＋ 后续条件分支</button>')
+        + '<button class="qbtn" style="width:100%;margin-top:4px" onclick="qEmptyToDesc(\'' + S.cfgSel + '\')">转为普通描述段</button>';
     } else if(r.n.type === 'desc'){
       body = '<div class="qblk-t">编辑 · 描述段</div>'
         + '<label class="qlabel">标题</label><input class="qinp" value="' + esc(r.n.title || '') + '" oninput="qSetDesc(\'' + S.cfgSel + '\',\'title\',this.value)" onchange="if(S.cfgMode!==\'mind\')renderCfg2()">'
@@ -9734,7 +9778,12 @@ function qEditBody(){
         + '<div class="rte-tb">' + qRecRteToolbar() + '<span class="tip">已写回</span></div>'
         + '<div class="rte-doc" contenteditable="true" spellcheck="false" oninput="qRecRteSync(this,false)" onblur="qDescRteBlur(this)">' + (qRecRichHtml(r.n.content) || '<p><br></p>') + '</div>'
         + '</div>'
-        + '<div class="qhint" id="qdesc-ps">参数已自动推导 ' + (r.n.params || []).length + ' 项' + ((r.n.params || []).length ? '：' + (r.n.params || []).map(p => p.name).join('、') : '') + '</div>';
+        + '<div class="qhint" id="qdesc-ps">参数已自动推导 ' + (r.n.params || []).length + ' 项' + ((r.n.params || []).length ? '：' + (r.n.params || []).map(p => p.name).join('、') : '') + '</div>'
+        + (r.n.next ? '<div class="qhint">已挂接后续条件 / 描述段，命中该分支时按顺序展示各描述段含参内容。</div>'
+          : '<div class="qblk-t" style="margin-top:10px">后续追加</div>'
+            + '<button class="qbtn" style="width:100%;margin-top:4px" onclick="qAddNextCond(\'' + S.cfgSel + '\')">＋ 后续条件分支</button>'
+            + '<button class="qbtn" style="width:100%;margin-top:4px" onclick="qAddNextDesc(\'' + S.cfgSel + '\')">＋ 后续描述段</button>'
+            + '<button class="qbtn" style="width:100%;margin-top:4px" onclick="qAddNextEmpty(\'' + S.cfgSel + '\')">＋ 空描述段</button>');
     } else {
       body = qModRefDetailHtml(r);
     }
@@ -9907,10 +9956,11 @@ function qLibFold(f){
 function qWgBody(){
   const items = [
     ['cond','条件判断','◇','递归节点'],['desc','描述段','▤','记录正文 + 参数'],
+    ['empty','空描述段','◌','无正文出口 · 自动跳过'],
     ['ref','模块引用','⇄','选模块后复用'],['img','图片位','#','插入 #图片位#'],['par','参数','〔〕','插入 〔参数〕']
   ];
   return items.map(i => '<div class="qwg" draggable="true" ondragstart="qDragStart(event,\'' + i[0] + '\')" onclick="qInsert(\'' + i[0] + '\')"><span class="w">' + i[1] + '</span><i>' + i[3] + '</i></div>').join('')
-    + '<div class="qhint"><b>拖</b>到节点上，或先选中节点再点：<b>空位</b> → 生成该节点；<b>条件</b> → 新增分支；<b>描述段</b> → 插入占位符 / 包成条件。</div>'
+    + '<div class="qhint"><b>拖</b>到节点上，或先选中节点再点：<b>空位</b> → 生成该节点；<b>条件</b> → 新增分支；<b>描述段</b> → 后续追加条件分支 / 描述段 / 空描述段，或插入占位符。<b>空描述段</b>作为无正文出口，作业端条件选择识别后自动跳过。</div>'
     + '<div class="qhint">条件树空白处按住拖拽可<b>框选一段条件</b>，右键选「存为模块」即抽成公共模块，供其它段落拖动引用；思维导图里框选分支后右键同理。</div>';
 }
 function qLibBody(){
@@ -9990,6 +10040,7 @@ function qDropBg(ev){
 }
 function qMkNode(d){
   if(d.kind === 'cond') return QC('新条件', [QB('是', 'yes', null), QB('否', 'no', null)]);
+  if(d.kind === 'empty') return QE();
   if(d.kind === 'desc') return QD('新描述段', '请填写记录正文，可插入〔参数〕与 #图片位#。', { concl:'符合', score:1, dak:'√√√' });
   if(d.kind === 'ref') return QR(d.name || QMODS[0].id);
   if(d.kind === 'img') return QD('描述 · 图片留证', '现场核查情况如 #图片位# 所示。', { concl:'符合', score:1, dak:'√√√' });
@@ -10020,6 +10071,7 @@ function qDropApply(id, d){
     let desc = null;
     if(r.branchObj && r.branchObj.node && r.branchObj.node.type === 'desc') desc = r.branchObj.node;
     else if(r.n && r.n.type === 'desc') desc = r.n;
+    if(desc && desc.empty){ toast('空描述段无正文，请先转为普通描述段再插入 ' + tok, true); return; }
     if(!desc){
       if(r.branchObj && !r.branchObj.node){        /* 空位：直接生成一条带占位符的描述段 */
         qHistBefore();
@@ -10040,12 +10092,22 @@ function qDropApply(id, d){
   if(r.branchObj){ qSetNode(id, d.kind === 'ref' ? 'ref' : d.kind, d.name); return; }
   if(r.n && r.n.type === 'cond'){
     qHistBefore();
-    r.n.branches.push({ label: d.kind === 'ref' ? '模块出口' : d.kind === 'desc' ? '直接出口' : '新分支', kind:'opt', node: qMkNode(d) });
+    r.n.branches.push({ label: d.kind === 'ref' ? '模块出口' : d.kind === 'desc' ? '直接出口' : d.kind === 'empty' ? '空出口' : '新分支', kind:'opt', node: qMkNode(d) });
     renderCfg2();
-    toast('已在「' + (r.n.text || '条件') + '」下新增分支');
+    toast(d.kind === 'empty' ? '已新增空描述段出口（作业端自动跳过该条件选择）' : '已在「' + (r.n.text || '条件') + '」下新增分支');
     return;
   }
-  /* 描述段 / 模块引用 → 包一层条件，原内容保留在「是」分支 */
+  /* 描述段 → 在其后追加后续条件 / 描述段 / 空描述段（顺序命中的链路） */
+  if(r.n && r.n.type === 'desc' && ['cond','desc','empty','ref'].indexOf(d.kind) >= 0){
+    if(r.n.next){ toast('该描述段后已有后续节点，请先删除后续节点再追加', true); return; }
+    qHistBefore();
+    r.n.next = qMkNode(d);
+    renderCfg2();
+    toast(d.kind === 'cond' ? '已在描述段后追加条件分支，命中后继续展示后续描述段'
+      : d.kind === 'empty' ? '已追加空描述段（作业端自动跳过该条件选择）' : '已在描述段后追加后续节点');
+    return;
+  }
+  /* 模块引用 → 包一层条件，原内容保留在「是」分支 */
   const nn = qMkNode(d);
   qHistBefore();
   const wrap = QC('是否适用', [QB('是', 'yes', r.n), QB('否', 'no', nn)]);
@@ -10626,17 +10688,64 @@ function qSetNode(bid, type, mid){
   const r = QN[bid]; if(!r || !r.branchObj) return;
   qHistBefore();
   r.branchObj.node = type === 'cond' ? QC('新条件', [QB('是', 'yes', null), QB('否', 'no', null)])
+    : type === 'empty' ? QE()
     : type === 'desc' ? QD('新描述段', '请填写记录正文，可插入〔参数〕与 #图片位#。', { concl:'符合', score:1, dak:'√√√' })
     : QR(mid && qMod(mid) ? mid : QMODS[0].id);
-  if(/^新分支/.test(r.branchObj.label)) r.branchObj.label = type === 'desc' ? '直接出口' : '分支';
+  if(/^新分支/.test(r.branchObj.label)) r.branchObj.label = type === 'desc' ? '直接出口' : type === 'empty' ? '空出口' : '分支';
   renderCfg2();
-  toast('已添加' + (type === 'cond' ? '子条件' : type === 'desc' ? '描述段' : '模块引用') + '，可在右侧「编辑」里改内容');
+  toast(type === 'empty' ? '已添加空描述段出口（作业端识别后自动跳过该条件选择）'
+    : '已添加' + (type === 'cond' ? '子条件' : type === 'desc' ? '描述段' : '模块引用') + '，可在右侧「编辑」里改内容');
+}
+/* ---- 描述段后继续追加条件分支 / 描述段 / 空描述段 ---- */
+function qReplaceNodeRef(n, newNode){
+  const r = QN[n._id];
+  if(!r) return false;
+  if(r.nextOf){ const prev = QN[r.nextOf]; if(prev && prev.n){ prev.n.next = newNode; return true; } return false; }
+  if(r.branch){ r.branch.node = newNode; return true; }
+  if(r.para){ r.para.tree = newNode; return true; }
+  return false;
+}
+function qAddNextCond(id){
+  const r = QN[id]; if(!r || !r.n || r.n.type !== 'desc' || r.n.next) return;
+  qHistBefore();
+  const nn = QC('新后续条件', [
+    QB('是', 'yes', QD('描述 · 后续出口', '请填写后续记录正文，可插入〔参数〕与 #图片位#。', { concl:'符合', score:1, dak:'√√√' })),
+    QB('否', 'no', null)
+  ]);
+  r.n.next = nn;
+  renderCfg2();
+  if(nn._id){ S.cfgSel = nn._id; renderCfg2(); }
+  toast('已在该描述段后追加条件分支；分支命中后继续展示后续描述段');
+}
+function qAddNextEmpty(id){
+  const r = QN[id]; if(!r || !r.n || r.n.type !== 'desc' || r.n.next) return;
+  qHistBefore();
+  r.n.next = QE();
+  renderCfg2();
+  toast('已追加空描述段（作业端识别后自动跳过该条件选择）');
+}
+function qAddNextDesc(id){
+  const r = QN[id]; if(!r || !r.n || r.n.type !== 'desc' || r.n.next) return;
+  qHistBefore();
+  r.n.next = QD('描述 · 后续出口', '请填写后续记录正文，可插入〔参数〕与 #图片位#。', { concl:'符合', score:1, dak:'√√√' });
+  renderCfg2();
+  toast('已追加后续描述段，命中后按顺序展示');
+}
+function qEmptyToDesc(id){
+  const r = QN[id]; if(!r || !r.n || !r.n.empty) return;
+  qHistBefore();
+  r.n.empty = false; r.n.title = '描述段';
+  r.n.content = '请填写记录正文，可插入〔参数〕与 #图片位#。';
+  r.n.params = qParams(r.n.content);
+  r.n.concl = '符合'; r.n.score = 1; r.n.dak = '√√√';
+  renderCfg2(); toast('已转为普通描述段');
 }
 function qDel(id){
   const r = QN[id]; if(!r) return;
   if(r.branchObj){ qDelBranch(id); return; }
   qHistBefore();
-  if(r.branch) r.branch.node = null;
+  if(r.nextOf){ const prev = QN[r.nextOf]; if(prev && prev.n) prev.n.next = null; }
+  else if(r.branch) r.branch.node = null;
   else { const p = r.para; if(p) p.tree = QC('是否采用密码技术', []); }
   S.cfgSel = null; renderCfg2();
 }
@@ -10918,15 +11027,19 @@ function qInsert(type){
   const r = QN[S.cfgSel];
   if(!r){ toast('请先在条件树上选中空位 / 条件 / 描述段', true); return; }
   if(type === 'ref'){ qPickModSel(); return; }
-  if(r.branchObj){ qSetNode(S.cfgSel, type === 'cond' ? 'cond' : 'desc'); return; }
-  if(r.n.type === 'cond' && (type === 'cond' || type === 'desc' || type === 'ref')){
+  if(r.branchObj){ qSetNode(S.cfgSel, type === 'cond' ? 'cond' : type === 'empty' ? 'empty' : 'desc'); return; }
+  if(r.n.type === 'cond' && ['cond','desc','empty','ref'].indexOf(type) >= 0){
     qHistBefore();
-    r.n.branches.push({ label:'新分支', kind:'opt', node: type === 'cond' ? QC('新条件', [QB('是','yes',null), QB('否','no',null)]) : type === 'desc' ? QD('新描述段', '请填写记录正文。', { concl:'符合', score:1, dak:'√√√' }) : QR(QMODS[0].id) });
-    renderCfg2(); toast('已在「' + r.n.text + '」下新增分支'); return;
+    r.n.branches.push({ label: type === 'empty' ? '空出口' : '新分支', kind:'opt', node: qMkNode({ kind:type }) });
+    renderCfg2();
+    toast(type === 'empty' ? '已新增空描述段出口（作业端自动跳过该条件选择）' : '已在「' + r.n.text + '」下新增分支'); return;
   }
   if(r.n.type === 'desc'){
     if(type === 'par'){ qInsertPar('测评对象', 'text'); return; }
     if(type === 'img'){ qInsertPar('通信数据包', 'image'); return; }
+    if(type === 'cond'){ qAddNextCond(S.cfgSel); return; }
+    if(type === 'empty'){ qAddNextEmpty(S.cfgSel); return; }
+    if(type === 'desc'){ qAddNextDesc(S.cfgSel); return; }
     toast('描述段请用右侧「参数库」插入占位符', true); return;
   }
   toast('模块引用节点不能再加子节点，请先解除关联', true);
@@ -10935,6 +11048,7 @@ function qInsertPar(name, type){
   let r = QN[S.cfgSel];
   if(r && r.branchObj && r.branchObj.node && r.branchObj.node.type === 'desc') r = QN[r.branchObj.node._id];
   if(!r || !r.n || r.n.type !== 'desc'){ toast('请先选中一个描述段', true); return; }
+  if(r.n.empty){ toast('空描述段无正文，请先转为普通描述段再插入参数', true); return; }
   qHistBefore();
   const tokKind = type === 'image' ? 'img' : type === 'logic' ? 'lg' : 'par';
   const shown = type === 'image' ? ('#' + name + '#') : type === 'logic' ? ('〈' + name + '〉') : ('〔' + name + '〕');
@@ -10980,7 +11094,14 @@ function qCloseDialog(){ S.modDraft = null; S.modPick = null; S.modEdit = null; 
 function qEdit(id){
   const r = QN[id]; if(!r || !r.n) return;
   const n = r.n;
-  if(n.type === 'desc'){
+  if(n.type === 'desc' && n.empty){
+    qOpenDialog('<div class="qdlg"><h4>编辑 · 空描述段</h4>'
+      + '<label class="qlabel">标题</label><input class="qinp" id="qd1" value="' + esc(n.title || '空描述段') + '">'
+      + '<div class="qhint">该出口无正文，作业端「操作指引 → 条件选择」识别到空描述段后将自动跳过。如需填写正文，请先转为普通描述段。</div>'
+      + '<div class="foot"><button class="qbtn" onclick="qCloseDialog()">取消</button>'
+      + '<button class="qbtn" onclick="qCloseDialog();qEmptyToDesc(\'' + id + '\')">转为普通描述段</button>'
+      + '<button class="qbtn p" onclick="qSaveEdit(\'' + id + '\')">保存</button></div></div>');
+  } else if(n.type === 'desc'){
     qOpenDialog('<div class="qdlg"><h4>编辑描述段</h4>'
       + '<label class="qlabel">标题</label><input class="qinp" id="qd1" value="' + esc(n.title || '') + '">'
       + '<label class="qlabel">正文（〔参数〕 #图片位# 〈逻辑〉）</label><textarea class="qinp" id="qd2" rows="7">' + esc(n.content) + '</textarea>'
@@ -11001,8 +11122,8 @@ function qEdit(id){
 function qSaveEdit(id){
   const r = QN[id]; if(!r) return;
   qHistBefore();
-  r.n.title = $('#qd1').value; r.n.content = $('#qd2').value;
-  r.n.params = qParams(r.n.content);
+  r.n.title = $('#qd1').value;
+  if(!r.n.empty){ r.n.content = $('#qd2').value; r.n.params = qParams(r.n.content); }
   qCloseDialog(); renderCfg2(); toast('描述段已保存');
 }
 function qSaveCond(id){
@@ -11387,7 +11508,9 @@ function qModMindMount(){
   const reg = m => { MODMIND.map[m.id] = m; nodes.push(m); return m; };
   const boxOf = n => {
     if(!n) return { w:132, h:32, t:'待配置', k:'miss' };
-    if(n.type === 'desc') return { w:250, h:56, k:'desc', t:n.title || '描述段', d:n };
+    if(n.type === 'desc') return n.empty
+      ? { w:220, h:44, k:'desc', t:n.title || '空描述段', sub:'无正文 · 自动跳过', d:n }
+      : { w:250, h:56, k:'desc', t:n.title || '描述段', d:n };
     return { w:196, h:34, k:'cond', t:n.text || '未命名条件' };
   };
   const walk = (n, depth, parentId, branch, path) => {
@@ -11428,8 +11551,8 @@ function qModMindMount(){
     if(!A || !B) return '';
     const x1 = A.x + A.w, y1 = A.y + A.h / 2, x2 = B.x - 3, y2 = B.y + B.h / 2;
     const mx = Math.max(x1 + 24, (x1 + x2) / 2);
-    const col = L.branch ? (KC[qKind(L.branch.kind)] || '#C9D6E8') : '#C9D6E8';
-    return '<path d="M' + x1 + ' ' + y1 + ' C' + mx + ' ' + y1 + ',' + mx + ' ' + y2 + ',' + x2 + ' ' + y2 + '" fill="none" stroke="' + col + '" stroke-width="1.4"/>';
+    const col = L.nextOf ? '#A9C4EC' : (L.branch ? (KC[qKind(L.branch.kind)] || '#C9D6E8') : '#C9D6E8');
+    return '<path d="M' + x1 + ' ' + y1 + ' C' + mx + ' ' + y1 + ',' + mx + ' ' + y2 + ',' + x2 + ' ' + y2 + '" fill="none" stroke="' + col + '" stroke-width="1.4"' + (L.nextOf ? ' stroke-dasharray="5 3"' : '') + '/>';
   }).join('');
   MODMIND.lbls = {};
   const labels = links.filter(L => L.branch && L.branch.label).map(L => {
@@ -12272,7 +12395,9 @@ function qMindMount(){
   const reg = m => { MIND.map[m.id] = m; nodes.push(m); (MIND.kids[m.parent] = MIND.kids[m.parent] || []).push(m.id); return m; };
   const boxOf = n => {
     if(!n) return { w:132, h:32, t:'待配置', k:'miss' };
-    if(n.type === 'desc') return { w:250, h:56, k:'desc', t:n.title || '描述段', d:n };
+    if(n.type === 'desc') return n.empty
+      ? { w:220, h:44, k:'desc', t:n.title || '空描述段', sub:'无正文 · 自动跳过', d:n }
+      : { w:250, h:56, k:'desc', t:n.title || '描述段', d:n };
     if(n.type === 'ref'){
       const mo = qMod(n.moduleId);
       if(!mo) return { w:200, h:40, k:'ref', t:'模块 ' + n.moduleId, sub:'⚠ 模块不存在' };
@@ -12283,13 +12408,13 @@ function qMindMount(){
   };
 
   /* 横向布局：叶子按 cursor 递增，条件节点垂直居中于其分支 */
-  const walk = (n, depth, parentId, branch, path, mstack) => {
+  const walk = (n, depth, parentId, branch, path, mstack, isNext) => {
     const x = 22 + depth * COL;
     if(!n){
       const b = boxOf(null), id = 'miss@' + path;
       const y = cursor; cursor += b.h + GAP;
-      reg({ id, x, y, w:b.w, h:b.h, k:'miss', t:b.t, parent:parentId, branch, path, depth });
-      if(parentId) links.push({ from:parentId, to:id, branch });
+      reg({ id, x, y, w:b.w, h:b.h, k:'miss', t:b.t, parent:parentId, branch, path, depth, nextOf:!!isNext });
+      if(parentId) links.push({ from:parentId, to:id, branch, nextOf:!!isNext });
       return y + b.h / 2;
     }
     if(n.type === 'ref'){
@@ -12305,8 +12430,9 @@ function qMindMount(){
         /* v18：模块本体完整摊开——模块的条件 / 分支 / 描述成为该引用的子节点（只读） */
         cy = walk(qMindShadowTree(mo.tree, n._id), depth + 1, n._id, null, path + ':m', seen.concat([mo.id]));
       }
-      reg({ id:n._id, x, y:cy - b.h / 2, w:b.w, h:b.h, k:'ref', t:b.t, sub:b.sub, n, mod:mo, parent:parentId, branch, path, depth, collapsed:!!mo && !cyc && !!S.mindCol[path], kids:mo ? 2 : 0 });
-      if(parentId) links.push({ from:parentId, to:n._id, branch });
+      reg({ id:n._id, x, y:cy - b.h / 2, w:b.w, h:b.h, k:'ref', t:b.t, sub:b.sub, n, mod:mo, parent:parentId, branch, path, depth, nextOf:!!isNext, collapsed:!!mo && !cyc && !!S.mindCol[path], kids:mo ? 2 : 0 });
+      if(parentId) links.push({ from:parentId, to:n._id, branch, nextOf:!!isNext });
+      if(n.next){ const ncy = walk(n.next, depth + 1, n._id, null, path + '>n', mstack, true); return (cy + ncy) / 2; }
       return cy;
     }
     if(n.type === 'cond' && (n.branches || []).length){
@@ -12317,14 +12443,20 @@ function qMindMount(){
         const ys = n.branches.map((br, i) => walk(br.node, depth + 1, n._id, br, path + '/' + i, mstack));
         cy = (ys[0] + ys[ys.length - 1]) / 2;
       }
-      reg({ id:n._id, x, y:cy - b.h / 2, w:b.w, h:b.h, k:'cond', t:b.t, n, mvin:n._mv || '', parent:parentId, branch, path, depth, collapsed, kids:n.branches.length });
-      if(parentId) links.push({ from:parentId, to:n._id, branch });
+      reg({ id:n._id, x, y:cy - b.h / 2, w:b.w, h:b.h, k:'cond', t:b.t, n, mvin:n._mv || '', parent:parentId, branch, path, depth, nextOf:!!isNext, collapsed, kids:n.branches.length });
+      if(parentId) links.push({ from:parentId, to:n._id, branch, nextOf:!!isNext });
       return cy;
     }
     const b = boxOf(n), y = cursor; cursor += b.h + GAP;
-    reg({ id:n._id, x, y, w:b.w, h:b.h, k:b.k, t:b.t, n, d:b.d, mvin:n._mv || '', parent:parentId, branch, path, depth });
-    if(parentId) links.push({ from:parentId, to:n._id, branch });
-    return y + b.h / 2;
+    reg({ id:n._id, x, y, w:b.w, h:b.h, k:b.k, t:b.t, sub:b.sub || '', n, d:b.d, mvin:n._mv || '', parent:parentId, branch, path, depth, nextOf:!!isNext, empty:!!n.empty });
+    if(parentId) links.push({ from:parentId, to:n._id, branch, nextOf:!!isNext });
+    let cy = y + b.h / 2;
+    if(n.next){
+      const ncy = walk(n.next, depth + 1, n._id, null, path + '>n', mstack, true);
+      /* 返回整条链路的垂直中点，让父条件居中对齐 */
+      cy = (cy + ncy) / 2;
+    }
+    return cy;
   };
 
   const root = reg({ id:'__root', x:6, y:0, w:178, h:38, k:'root', t:P.name, parent:null, branch:null, path:'root', depth:0, para:P });
@@ -12341,8 +12473,8 @@ function qMindMount(){
     if(!A || !B) return '';
     const x1 = A.x + A.w, y1 = A.y + A.h / 2, x2 = B.x - 3, y2 = B.y + B.h / 2;
     const mx = Math.max(x1 + 24, (x1 + x2) / 2);
-    const col = L.branch ? (KC[qKind(L.branch.kind)] || '#C9D6E8') : '#C9D6E8';
-    return '<path d="M' + x1 + ' ' + y1 + ' C' + mx + ' ' + y1 + ',' + mx + ' ' + y2 + ',' + x2 + ' ' + y2 + '" fill="none" stroke="' + col + '" stroke-width="1.4"/>';
+    const col = L.nextOf ? '#A9C4EC' : (L.branch ? (KC[qKind(L.branch.kind)] || '#C9D6E8') : '#C9D6E8');
+    return '<path d="M' + x1 + ' ' + y1 + ' C' + mx + ' ' + y1 + ',' + mx + ' ' + y2 + ',' + x2 + ' ' + y2 + '" fill="none" stroke="' + col + '" stroke-width="1.4"' + (L.nextOf ? ' stroke-dasharray="5 3"' : '') + '/>';
   }).join('');
 
   MIND.links = links;
@@ -12373,8 +12505,8 @@ function qMindMount(){
     if(n.k === 'root') return '<div class="qmn root' + sel + '" data-id="__root" style="' + sty + '"' + dnd + '>' + esc(n.t) + '</div>';
     if(n.k === 'desc'){
       const txt = String(n.d.content || '');
-      return '<div class="qmn desc' + (n.mvin ? ' mvin' : '') + sel + '" data-id="' + n.id + '" style="' + sty + '"' + dnd + '>'
-        + '<b>' + esc(n.t) + '</b><span>' + esc(txt.slice(0, 40)) + (txt.length > 40 ? '…' : '') + '</span></div>';
+      return '<div class="qmn desc' + (n.empty ? ' empty' : '') + (n.mvin ? ' mvin' : '') + sel + '" data-id="' + n.id + '" style="' + sty + '"' + dnd + '>'
+        + '<b>' + esc(n.t) + '</b><span>' + (n.empty ? '无正文 · 自动跳过' : esc(txt.slice(0, 40)) + (txt.length > 40 ? '…' : '')) + '</span></div>';
     }
     if(n.k === 'miss') return '<div class="qmn miss' + sel + '" data-id="' + n.id + '" style="' + sty + '"' + dnd + '>＋ 待配置</div>';
     if(n.k === 'ref'){
@@ -12562,7 +12694,7 @@ function qMindClearSel(){
 function qMindIsMovable(id){
   if(!id || id === '__root') return false;
   const m = MIND.map[id];
-  if(!m || !m.branch || !m.parent) return false;
+  if(!m || !m.branch || !m.parent || m.nextOf) return false;
   const pc = QN[m.parent];
   return !!(pc && pc.n && pc.n.type === 'cond' && Array.isArray(pc.n.branches));
 }
@@ -12589,12 +12721,10 @@ function qMindSubtreeIds(rootId){
 }
 function qMindCountDataNodes(node){
   if(!node) return 1;
-  if(node.type === 'cond'){
-    let cnt = 1;
-    (node.branches || []).forEach(b => { cnt += qMindCountDataNodes(b.node); });
-    return cnt;
-  }
-  return 1;
+  let cnt = 1;
+  if(node.type === 'cond') (node.branches || []).forEach(b => { cnt += qMindCountDataNodes(b.node); });
+  if(node.next) cnt += qMindCountDataNodes(node.next);
+  return cnt;
 }
 function qMindSelNodeCount(rootIds){
   return (rootIds || []).reduce((sum, id) => {
@@ -12674,9 +12804,8 @@ function qMindRenderSelBox(previewOnly){
 function qNodeContains(rootNode, targetNode){
   if(!rootNode || !targetNode) return false;
   if(rootNode === targetNode) return true;
-  if(rootNode.type === 'cond'){
-    return (rootNode.branches || []).some(b => qNodeContains(b.node, targetNode));
-  }
+  if(rootNode.type === 'cond' && (rootNode.branches || []).some(b => qNodeContains(b.node, targetNode))) return true;
+  if(rootNode.next) return qNodeContains(rootNode.next, targetNode);
   return false;
 }
 function qMindCheckDrop(rootIds, targetId){
@@ -12982,6 +13111,8 @@ function qMindCtx(e, id){
   const can = {
     child: !isRoot && (isSlot || m.k === 'cond' || m.k === 'desc' || m.k === 'ref'),
     desc: true,
+    nextcond: m.k === 'desc' && !m.nextOf && !m.next,
+    empty: (isSlot || m.k === 'cond'),
     sib: !!m.branch,
     mod: multi.length ? true : (!isRoot && !isSlot),
     paste: !!S.mindClip,
@@ -12993,6 +13124,8 @@ function qMindCtx(e, id){
   const isRefMod = m.k === 'ref';
   can.child = !isRefMod;
   can.desc = !isRefMod;
+  can.nextcond = can.nextcond && !isRefMod;
+  can.empty = can.empty && !isRefMod;
   can.mod = multi.length ? true : (!isRoot && !isSlot && !isRefMod);
   can.fold = m.k === 'cond' || isRefMod;
   const it = (k, label, key, ok) => '<div class="qmi' + (ok === false ? ' dis' : '') + '"'
@@ -13001,6 +13134,8 @@ function qMindCtx(e, id){
   const menu = '<div class="qmm-in">'
     + it('child', '加子条件', 'Tab', can.child)
     + it('desc', '加描述段', 'Insert', can.desc)
+    + it('nextcond', '＋ 后续条件分支', '', can.nextcond)
+    + it('empty', '＋ 空描述段（出口）', '', can.empty)
     + it('sib', '加兄弟分支', 'Enter', can.sib)
     + '<div class="qms-sep"></div>'
     + it('module', multi.length > 1 ? ('存为模块（已选 ' + multi.length + ' 个分支）') : '存为模块', '', can.mod)
@@ -13037,6 +13172,8 @@ function qMindAct(k){
   if(!S.cfgSel || !MIND.map[S.cfgSel]){ toast('请先在思维导图里选中一个节点', true); return; }
   if(k === 'child') return qMindAddChild('cond');
   if(k === 'desc') return qMindAddChild('desc');
+  if(k === 'nextcond') return qMindAddNextCond();
+  if(k === 'empty') return qMindSetEmpty();
   if(k === 'sib') return qMindAddSib();
   if(k === 'copy') return qMindCopy();
   if(k === 'paste') return qMindPaste();
@@ -13046,6 +13183,7 @@ function qMindAct(k){
 }
 /* 把节点换成新对象（保持位置） */
 function qMindReplace(m, node){
+  if(m.nextOf){ const p = QN[m.parent]; if(p && p.n) p.n.next = node; return; }
   if(m.branch) m.branch.node = node;
   else if(m.para) m.para.tree = node;
 }
@@ -13072,6 +13210,24 @@ function qMindAddChild(type){
     qMindReplace(m, wrap);
     qMindCommit(wrap, '已包成条件：原内容在「是」，新内容在「否」');
   }
+}
+/* 描述段后追加条件分支 / 条件出口加空描述段（命中的描述段按顺序拼接） */
+function qMindAddNextCond(){
+  const m = MIND.map[S.cfgSel]; if(!m || !m.n || m.n.type !== 'desc' || m.n.next) return;
+  qHistBefore();
+  const nn = QC('新后续条件', [
+    QB('是', 'yes', QD('描述 · 后续出口', '请填写后续记录正文，可插入〔参数〕与 #图片位#。', { concl:'符合', score:1, dak:'√√√' })),
+    QB('否', 'no', null)
+  ]);
+  m.n.next = nn;
+  qMindCommit(nn, '已在该描述段后追加条件分支；分支命中后继续展示后续描述段');
+}
+function qMindSetEmpty(){
+  const m = MIND.map[S.cfgSel]; if(!m) return;
+  qHistBefore();
+  if(m.k === 'miss'){ m.branch.node = QE(); qMindCommit(null, '已添加空描述段出口（作业端自动跳过该条件选择）'); return; }
+  if(m.k === 'cond'){ m.n.branches.push({ label:'空出口', kind:'opt', node:QE() }); qMindCommit(null, '已新增空描述段出口'); return; }
+  toast('空描述段用于条件出口或描述段之后', true);
 }
 function qMindAddSib(){
   const m = MIND.map[S.cfgSel]; if(!m) return;
@@ -13163,7 +13319,10 @@ function qMindDel(){
   const m = MIND.map[S.cfgSel]; if(!m) return;
   if(m.k === 'root'){ toast('根节点不能直接删除，可先加子条件再删', true); return; }
   qHistBefore();
-  if(m.branch){
+  if(m.nextOf){
+    const p = QN[m.parent];
+    if(p && p.n) p.n.next = null;
+  } else if(m.branch){
     const pc = QN[m.parent];
     if(pc && pc.n && pc.n.type === 'cond'){
       const i = pc.n.branches.indexOf(m.branch);
@@ -13326,23 +13485,45 @@ function startWiz2(tid, oid){
 }
 function w2T(){ return w2Target(S.w2.lid, S.w2.tid); }
 function w2L(){ return w2Layer(S.w2.lid); }
+/* 沿「主分支 → 后续条件 → 子分支」顺序收集命中的全部描述段（含参正文）；
+   空描述段（empty）不产出正文，作业端识别后自动跳过该条件选择。 */
 function w2Resolve(pi){
   const w = S.w2, T = w2T(), P = T.paragraphs[pi];
-  if(!P) return { node:null, trail:[], pending:false };
+  if(!P) return { node:null, trail:[], pending:false, descs:[], empty:false, autoSkipped:[] };
   const picks = (w.pick[pi] || []).slice();
-  const trail = [];
-  let n = P.tree, guard = 0;
-  while(n && guard++ < 60){
-    if(n.type === 'ref'){ const m = w2Mod(n.moduleId); if(!m){ return { node:null, trail, pending:false }; } n = m.tree; continue; }
-    if(n.type !== 'cond') return { node:n, trail, pending:false };
+  const trail = [], descs = [], autoSkipped = [];
+  let n = P.tree, guard = 0, empty = false;
+  while(n && guard++ < 80){
+    if(n.type === 'ref'){
+      const m = w2Mod(n.moduleId);
+      if(!m) return { node:null, trail, pending:false, descs, empty, autoSkipped };
+      n = m.tree; continue;
+    }
+    if(n.type === 'desc'){
+      if(n.empty) empty = true;
+      else descs.push(n);
+      if(n.next){ n = n.next; continue; }
+      const last = descs.length ? descs[descs.length - 1] : (empty ? n : null);
+      return { node:last, trail, pending:false, descs, empty:empty && !descs.length, autoSkipped };
+    }
+    if(n.type !== 'cond') return { node:n, trail, pending:false, descs, empty, autoSkipped };
+    const brs = n.branches || [];
+    /* 条件出口全部是空描述段（或无内容）时，程序识别到空描述段后自动跳过该条件选择 */
+    const emptyBr = brs.find(b => b.node && b.node.type === 'desc' && b.node.empty);
+    const noRealContent = brs.length > 0 && brs.every(b => !b.node || (b.node.type === 'desc' && b.node.empty));
+    if((n.autoSkip || noRealContent) && emptyBr){
+      trail.push(emptyBr.label);
+      autoSkipped.push(emptyBr.label);
+      n = emptyBr.node; continue;
+    }
     const label = picks.shift();
-    if(label === undefined) return { node:n, trail, pending:true };
-    const b = (n.branches || []).find(x => x.label === label);
-    if(!b) return { node:n, trail, pending:true };
+    if(label === undefined) return { node:n, trail, pending:true, descs, empty, autoSkipped };
+    const b = brs.find(x => x.label === label);
+    if(!b) return { node:n, trail, pending:true, descs, empty, autoSkipped };
     trail.push(label);
     n = b.node;
   }
-  return { node:null, trail, pending:false };
+  return { node:null, trail, pending:false, descs, empty, autoSkipped };
 }
 function w2Choose(label){
   const w = S.w2; w.pick[w.pi] = (w.pick[w.pi] || []).concat([label]);
@@ -13365,13 +13546,13 @@ function w2Undo(){
 function w2StepPi(i){ S.w2.pi = Math.max(0, Math.min(w2T().paragraphs.length - 1, i)); renderWiz2(); }
 function w2AllDone(){
   const T = w2T();
-  return T.paragraphs.every((p, i) => { const r = w2Resolve(i); return r.node && r.node.type === 'desc'; });
+  return T.paragraphs.every((p, i) => { const r = w2Resolve(i); return r.node && r.node.type === 'desc' && !r.pending; });
 }
 function w2Params(){
   const T = w2T(), out = [];
   T.paragraphs.forEach((p, i) => {
     const r = w2Resolve(i);
-    if(r.node && r.node.type === 'desc') (r.node.params || []).forEach(pp => { if(!out.some(x => x.name === pp.name)) out.push(pp); });
+    (r.descs || []).forEach(d => (d.params || []).forEach(pp => { if(!out.some(x => x.name === pp.name)) out.push(pp); }));
   });
   return out;
 }
@@ -13379,7 +13560,12 @@ function w2Result(){
   const T = w2T(); let res = { concl:'', score:null, dak:'' };
   T.paragraphs.forEach((p, i) => {
     const r = w2Resolve(i);
-    if(r.node && r.node.type === 'desc' && (r.node.dak || r.node.concl)){
+    (r.descs || []).forEach(d => {
+      if(d.dak || d.concl){
+        res = { concl:d.concl || res.concl, score:d.score != null ? d.score : res.score, dak:d.dak || res.dak };
+      }
+    });
+    if(r.node && r.node.type === 'desc' && r.empty && (r.node.dak || r.node.concl)){
       res = { concl:r.node.concl || res.concl, score:r.node.score != null ? r.node.score : res.score, dak:r.node.dak || res.dak };
     }
   });
@@ -13442,10 +13628,10 @@ function w2FillRaw(text){
 }
 function w2Sys(){
   const T = w2T();
-  const hits = T.paragraphs.map((p, i) => w2Resolve(i)).filter(r => r.node && r.node.type === 'desc').map(r => r.node);
+  const hits = T.paragraphs.reduce((a, p, i) => a.concat(w2Resolve(i).descs || []), []);
   const kr = w2KeyRes(), q = w2Quant();
   return {
-    '核查记录': hits.length ? hits.map(d => w2FillRaw(d.content)).join('\n') : '（条件选择未完成）',
+    '核查记录': hits.length ? hits.map(d => w2FillRaw(d.content)).join('\n') : (w2AllDone() ? '（空描述段，无核查正文）' : '（条件选择未完成）'),
     '依据条款': T.clause || '',
     '符合情况': q.concl,
     'DAK': q.dak,
@@ -13488,9 +13674,9 @@ function w2Rich(text, depth){
     if(n === '核查记录' && !depth){             /* 核查记录：展开为命中的描述段，正文可直接编辑 */
       const ovr = w.params && w.params[n];
       out.push((ovr != null && ovr !== '') ? esc(String(ovr)).replace(/\n/g, '<br>')
-        : (w2T().paragraphs.map((p, i) => w2Resolve(i)).filter(r => r.node && r.node.type === 'desc')
-            .map(r => w2Rich(r.node.content, 1)).filter(x => x).join('<br>')
-            || '<span class="rt-empty">（条件选择尚未完成，暂无核查记录）</span>'));
+        : (w2T().paragraphs.reduce((a, p, i) => a.concat(w2Resolve(i).descs || []), [])
+            .map(d => w2Rich(d.content, 1)).filter(x => x).join('<br>')
+            || '<span class="rt-empty">' + (w2AllDone() ? '（空描述段，无核查正文）' : '（条件选择尚未完成，暂无核查记录）') + '</span>'));
       last = re.lastIndex; continue;
     }
     const pv = w2ParVal(n);
@@ -13551,9 +13737,30 @@ function w2RecParams(){
   (T.rec.paras || []).forEach(p => qParams(p.content).forEach(x => { if(x.type !== 'image') add(x.name, false); }));
   return out;
 }
+/* 条件选择：识别到空描述段出口后自动跳过该条件选择，直接推进到下一个待选段落 */
+function w2AutoSkip(){
+  const w = S.w2, T = w2T(); if(!w || !T) return;
+  w.skipNotice = '';
+  const doneOf = i => { const r = w2Resolve(i); return r.node && r.node.type === 'desc' && !r.pending; };
+  let guard = 0, skipped = false;
+  while(guard++ <= T.paragraphs.length + 1){
+    const r = w2Resolve(w.pi);
+    if(r.empty && !r.descs.length && !r.pending){
+      skipped = true;
+      const next = T.paragraphs.findIndex((p, i) => i > w.pi && !doneOf(i));
+      if(next >= 0){ w.pi = next; continue; }
+      const any = T.paragraphs.findIndex((p, i) => !doneOf(i));
+      if(any >= 0 && any !== w.pi){ w.pi = any; continue; }
+      break;
+    }
+    break;
+  }
+  if(skipped) w.skipNotice = '已识别空描述段并自动跳过该条件选择';
+}
 function renderWiz2(){
   const w = S.w2; if(!w) return;
   const T = w2T(), L = w2L(), o = findObj(w.oid) || OBJECTS[0];
+  if(w.step === 0) w2AutoSkip();
   const stepHtml = QSTEP_NAME.map((s, i) =>
     '<div class="w2st ' + (i === w.step ? 'on' : i < w.step ? 'done' : '') + '"><i>' + (i < w.step ? '✓' : (i + 1)) + '</i>' + s + '</div>'
   ).join('<div class="w2ln"></div>');
@@ -13593,24 +13800,33 @@ function w2sCond(T){
   const crumb = '<div class="w2bc">已选：' + (r.trail.length ? r.trail.map(t => '<b>' + esc(t) + '</b>').join('<span>›</span>') : '<span style="color:#B8C2D2">（尚未选择）</span>')
     + (r.trail.length ? '<button class="qbtn" style="margin-left:auto" onclick="w2Undo()">撤销上一选</button>' : '') + '</div>';
   let card = '';
-  if(r.node && r.node.type === 'desc'){
-    card = '<div class="w2card"><div class="w2q">✓ 本组已命中描述段</div><div class="w2qs">' + esc(r.node.title || '') + '</div>'
-      + '<div class="w2rec">' + esc(w2FillRaw(r.node.content)) + '</div>'
-      + '<div style="margin-top:10px"><button class="qbtn" onclick="w2Undo()">重选本组</button>'
-      + (w.pi < T.paragraphs.length - 1 ? '<button class="qbtn p" style="margin-left:6px" onclick="w2StepPi(' + (w.pi + 1) + ')">下一组 →</button>' : '') + '</div></div>';
+  const navBtns = '<div style="margin-top:10px"><button class="qbtn" onclick="w2Undo()">重选本组</button>'
+    + (w.pi < T.paragraphs.length - 1 ? '<button class="qbtn p" style="margin-left:6px" onclick="w2StepPi(' + (w.pi + 1) + ')">下一组 →</button>' : '') + '</div>';
+  if((r.descs || []).length){
+    const n = r.descs.length;
+    card = '<div class="w2card"><div class="w2q">✓ 本组已命中 ' + n + ' 个描述段' + (n > 1 ? '（按主分支 → 子分支顺序展示含参内容）' : '') + '</div>'
+      + r.descs.map((d, di) => '<div class="w2qs">' + (n > 1 ? '第 ' + (di + 1) + ' 段 · ' : '') + esc(d.title || '描述段') + '</div>'
+        + '<div class="w2rec">' + esc(w2FillRaw(d.content)) + '</div>').join('')
+      + navBtns + '</div>';
+  } else if(r.empty){
+    card = '<div class="w2card"><div class="w2q">◌ 空描述段 · 已自动跳过该条件选择</div>'
+      + '<div class="w2qs">该出口未配置正文，程序已跳过，无需填写描述内容。</div>' + navBtns + '</div>';
   } else if(r.node && r.node.type === 'cond'){
     card = '<div class="w2card q"><div class="w2q">' + esc(r.node.text) + '</div>'
       + '<div class="w2qs">第 ' + (w.pi + 1) + ' 组 · ' + esc(T.paragraphs[w.pi].name) + ' · 第 ' + (r.trail.length + 1) + ' 层判定</div>'
       + '<div class="w2brs">' + (r.node.branches || []).map((b, bi) =>
           '<button class="w2br" onclick="w2ChooseIdx(' + bi + ')">'
           + '<span class="k ' + (qKind(b.kind) === 'y' ? 'y' : qKind(b.kind) === 'n' ? 'n' : '') + '">' + (qKind(b.kind) === 'y' ? '是' : qKind(b.kind) === 'n' ? '否' : '选项') + '</span>'
-          + '<span>' + esc(b.label) + '</span>' + (b.node ? '' : '<span style="margin-left:auto;font-size:10.5px;color:#C53030">未配置出口</span>') + '</button>').join('')
+          + '<span>' + esc(b.label) + '</span>'
+          + (b.node && b.node.type === 'desc' && b.node.empty ? '<span style="margin-left:auto;font-size:10.5px;color:#64748B">空描述段 · 自动跳过</span>'
+            : (b.node ? '' : '<span style="margin-left:auto;font-size:10.5px;color:#C53030">未配置出口</span>')) + '</button>').join('')
       + '</div></div>';
   } else {
     card = '<div class="w2card"><div class="w2q">⚠ 该分支未配置内容</div><div class="w2qs">配置端此处为遗漏，请先在「密评测评模板」补齐。</div>'
       + '<div style="margin-top:6px"><button class="qbtn" onclick="w2Undo()">重选本组</button></div></div>';
   }
-  return '<div class="w2pbar">' + chips + '</div>' + crumb + card;
+  const notice = w.skipNotice ? '<div class="notice g" style="margin-bottom:8px"><span class="ii">✓</span><div>' + esc(w.skipNotice) + '</div></div>' : '';
+  return '<div class="w2pbar">' + chips + '</div>' + crumb + notice + card;
 }
 /* ---- ② 密钥管理 ---- */
 function w2sKey(T){

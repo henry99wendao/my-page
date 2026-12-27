@@ -3197,25 +3197,25 @@ const SURVEY_DESC = {
 
 const SURVEY_DATA = {
   env: [
-    { id:'sv_e1', name:'西云B02-107机房', loc:'成都市双流区物联一路333号B02-107', imp:'关键', isObj:'是', method:'', remark:'' },
-    { id:'sv_e2', name:'机房5', loc:'成都市双流区物联一路333号B02-108', imp:'关键', isObj:'否', method:'', remark:'模版示例请勿删除' },
-    { id:'sv_e3', name:'机房6', loc:'成都市双流区物联一路333号B02-109', imp:'关键', isObj:'否', method:'', remark:'模版示例请勿删除' },
-    { id:'sv_e4', name:'测试机房-副本', loc:'成都市双流区物联一路333号B02-110', imp:'关键', isObj:'否', method:'', remark:'一键改名演示示例' }
+    { id:'sv_e1', name:'示例机房A', loc:'示例地址（已脱敏）', imp:'关键', isObj:'是', method:'', remark:'' },
+    { id:'sv_e2', name:'机房5', loc:'示例地址（已脱敏）', imp:'关键', isObj:'否', method:'', remark:'模版示例请勿删除' },
+    { id:'sv_e3', name:'机房6', loc:'示例地址（已脱敏）', imp:'关键', isObj:'否', method:'', remark:'模版示例请勿删除' },
+    { id:'sv_e4', name:'测试机房-副本', loc:'示例地址（已脱敏）', imp:'关键', isObj:'否', method:'', remark:'一键改名演示示例' }
   ],
   sec: [
-    { id:'sv_s1', name:'视频监控系统', vendor:'杭州海康威视数字技术股份有限公司（DS-2CD2T20F-I3 / 球机 DS-2CD2120F-IS）', env:'西云B02-107机房', start:'--', alg:'SM3', imp:'关键', method:'', remark:'', isObj:'是' },
-    { id:'sv_s2', name:'电子门禁系统', vendor:'北京光电安辰科技有限公司（GDAC-MJ200）', env:'西云B02-107机房', start:'2024-06', alg:'SM4', imp:'关键', method:'访谈、文档审查、实地查看', remark:'', isObj:'是' }
+    { id:'sv_s1', name:'视频监控系统', vendor:'杭州海康威视数字技术股份有限公司（DS-2CD2T20F-I3 / 球机 DS-2CD2120F-IS）', env:'示例机房A', start:'--', alg:'SM3', imp:'关键', method:'', remark:'', isObj:'是' },
+    { id:'sv_s2', name:'电子门禁系统', vendor:'北京光电安辰科技有限公司（GDAC-MJ200）', env:'示例机房A', start:'2024-06', alg:'SM4', imp:'关键', method:'访谈、文档审查、实地查看', remark:'', isObj:'是' }
   ],
   crypto: [
     { id:'sv_c1', name:'H3C SecPath 防火墙（SSLVPN 密码模块）', vendor:'新华三技术有限公司', cert:'GM003212220230446', alg:'SM2、SM4、SM3', qty:'2', usage:'远程通道通信实体鉴别及通道机密性、完整性保护', start:'--', isObj:'是', method:'访谈、文档审查、实地查看', remark:'' }
   ],
   server: [
-    { id:'sv_v1', name:'数据库服务器', vendor:'--', room:'西云B02-107机房', model:'--', os:'CentOS 7.9', qty:'1', usage:'网站数据存储', ip:'172.16.10.21', imp:'关键', isObj:'是', method:'访谈、文档审查、实地查看、配置检查、工具测试', remark:'', isVirtual:'是' },
-    { id:'sv_v2', name:'官网服务器', vendor:'--', room:'西云B02-107机房', model:'--', os:'CentOS 7.9', qty:'1', usage:'应用服务', ip:'172.16.10.22', imp:'关键', isObj:'是', method:'访谈、文档审查、实地查看、配置检查、工具测试', remark:'', isVirtual:'是' }
+    { id:'sv_v1', name:'数据库服务器', vendor:'--', room:'示例机房A', model:'--', os:'CentOS 7.9', qty:'1', usage:'网站数据存储', ip:'192.0.2.21', imp:'关键', isObj:'是', method:'访谈、文档审查、实地查看、配置检查、工具测试', remark:'', isVirtual:'是' },
+    { id:'sv_v2', name:'官网服务器', vendor:'--', room:'示例机房A', model:'--', os:'CentOS 7.9', qty:'1', usage:'应用服务', ip:'192.0.2.22', imp:'关键', isObj:'是', method:'访谈、文档审查、实地查看、配置检查、工具测试', remark:'', isVirtual:'是' }
   ],
   net: [
-    { id:'sv_n1', name:'日志库审计', vendor:'测试厂商', model:'H1', ip:'192.2.2.2', room:'西云B02-107机房', isVirtual:'是', qty:'1', usage:'审计日志', imp:'关键', isObj:'是', method:'访谈、文档审查、实地查看、配置检查、工具测试', remark:'' },
-    { id:'sv_n2', name:'测试设备名称', vendor:'测试厂商', model:'H1', ip:'192.168.1.2', room:'机房5', isVirtual:'否', qty:'1', usage:'测试用途', imp:'重要', isObj:'否', method:'', remark:'' }
+    { id:'sv_n1', name:'日志库审计', vendor:'测试厂商', model:'H1', ip:'203.0.113.2', room:'示例机房A', isVirtual:'是', qty:'1', usage:'审计日志', imp:'关键', isObj:'是', method:'访谈、文档审查、实地查看、配置检查、工具测试', remark:'' },
+    { id:'sv_n2', name:'测试设备名称', vendor:'测试厂商', model:'H1', ip:'198.51.100.2', room:'机房5', isVirtual:'否', qty:'1', usage:'测试用途', imp:'重要', isObj:'否', method:'', remark:'' }
   ],
   db: [
     { id:'sv_d1', name:'Oracle数据库', pos:'数据库服务器', func:'数据存储', qty:'1', imp:'关键', isObj:'是', method:'访谈、文档审查、实地查看、配置检查', remark:'', ver:'11.2' },

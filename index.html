@@ -8609,7 +8609,10 @@ function qCollectCondDescs(T){
         return;
       }
       if(n.type === 'desc'){
-        items.push({ trail:trail.slice(), title:n.title || '', content:n.content || '' });
+        /* 空描述段不产出正文，配置端按条件选择顺序同步时直接跳过 */
+        if(!n.empty) items.push({ trail:trail.slice(), title:n.title || '', content:n.content || '' });
+        /* 描述段后追加的后续条件 / 描述段：按主分支 → 子分支顺序继续收集 */
+        if(n.next) walk(n.next, trail.concat(['后续']), depth + 1);
         return;
       }
       if(n.type === 'cond'){
@@ -13486,27 +13489,28 @@ function startWiz2(tid, oid){
 function w2T(){ return w2Target(S.w2.lid, S.w2.tid); }
 function w2L(){ return w2Layer(S.w2.lid); }
 /* 沿「主分支 → 后续条件 → 子分支」顺序收集命中的全部描述段（含参正文）；
-   空描述段（empty）不产出正文，作业端识别后自动跳过该条件选择。 */
+   空描述段（empty）不产出正文也不参与顺序展示，作业端命中后直接跳过。
+   descs 严格按主分支命中段落在前、子分支命中段落在后排列。 */
 function w2Resolve(pi){
   const w = S.w2, T = w2T(), P = T.paragraphs[pi];
-  if(!P) return { node:null, trail:[], pending:false, descs:[], empty:false, autoSkipped:[] };
+  if(!P) return { node:null, trail:[], pending:false, descs:[], empty:false, skippedEmpty:0, autoSkipped:[] };
   const picks = (w.pick[pi] || []).slice();
   const trail = [], descs = [], autoSkipped = [];
-  let n = P.tree, guard = 0, empty = false;
+  let n = P.tree, guard = 0, empty = false, skippedEmpty = 0;
   while(n && guard++ < 80){
     if(n.type === 'ref'){
       const m = w2Mod(n.moduleId);
-      if(!m) return { node:null, trail, pending:false, descs, empty, autoSkipped };
+      if(!m) return { node:null, trail, pending:false, descs, empty:empty && !descs.length, skippedEmpty, autoSkipped };
       n = m.tree; continue;
     }
     if(n.type === 'desc'){
-      if(n.empty) empty = true;
+      if(n.empty){ empty = true; skippedEmpty++; }
       else descs.push(n);
       if(n.next){ n = n.next; continue; }
       const last = descs.length ? descs[descs.length - 1] : (empty ? n : null);
-      return { node:last, trail, pending:false, descs, empty:empty && !descs.length, autoSkipped };
+      return { node:last, trail, pending:false, descs, empty:empty && !descs.length, skippedEmpty, autoSkipped };
     }
-    if(n.type !== 'cond') return { node:n, trail, pending:false, descs, empty, autoSkipped };
+    if(n.type !== 'cond') return { node:n, trail, pending:false, descs, empty:empty && !descs.length, skippedEmpty, autoSkipped };
     const brs = n.branches || [];
     /* 条件出口全部是空描述段（或无内容）时，程序识别到空描述段后自动跳过该条件选择 */
     const emptyBr = brs.find(b => b.node && b.node.type === 'desc' && b.node.empty);
@@ -13517,13 +13521,18 @@ function w2Resolve(pi){
       n = emptyBr.node; continue;
     }
     const label = picks.shift();
-    if(label === undefined) return { node:n, trail, pending:true, descs, empty, autoSkipped };
+    if(label === undefined) return { node:n, trail, pending:true, descs, empty:empty && !descs.length, skippedEmpty, autoSkipped };
     const b = brs.find(x => x.label === label);
-    if(!b) return { node:n, trail, pending:true, descs, empty, autoSkipped };
+    if(!b) return { node:n, trail, pending:true, descs, empty:empty && !descs.length, skippedEmpty, autoSkipped };
     trail.push(label);
     n = b.node;
   }
-  return { node:null, trail, pending:false, descs, empty, autoSkipped };
+  return { node:null, trail, pending:false, descs, empty:empty && !descs.length, skippedEmpty, autoSkipped };
+}
+/* 当前指标全段命中描述段（按段落顺序、段内主分支 → 子分支顺序），自动排除空描述段 */
+function w2HitDescs(){
+  const T = w2T();
+  return (T.paragraphs || []).reduce((a, p, i) => a.concat(w2Resolve(i).descs || []), []);
 }
 function w2Choose(label){
   const w = S.w2; w.pick[w.pi] = (w.pick[w.pi] || []).concat([label]);
@@ -13628,7 +13637,7 @@ function w2FillRaw(text){
 }
 function w2Sys(){
   const T = w2T();
-  const hits = T.paragraphs.reduce((a, p, i) => a.concat(w2Resolve(i).descs || []), []);
+  const hits = w2HitDescs();
   const kr = w2KeyRes(), q = w2Quant();
   return {
     '核查记录': hits.length ? hits.map(d => w2FillRaw(d.content)).join('\n') : (w2AllDone() ? '（空描述段，无核查正文）' : '（条件选择未完成）'),
@@ -13674,8 +13683,7 @@ function w2Rich(text, depth){
     if(n === '核查记录' && !depth){             /* 核查记录：展开为命中的描述段，正文可直接编辑 */
       const ovr = w.params && w.params[n];
       out.push((ovr != null && ovr !== '') ? esc(String(ovr)).replace(/\n/g, '<br>')
-        : (w2T().paragraphs.reduce((a, p, i) => a.concat(w2Resolve(i).descs || []), [])
-            .map(d => w2Rich(d.content, 1)).filter(x => x).join('<br>')
+        : (w2HitDescs().map(d => w2Rich(d.content, 1)).filter(x => x).join('<br>')
             || '<span class="rt-empty">' + (w2AllDone() ? '（空描述段，无核查正文）' : '（条件选择尚未完成，暂无核查记录）') + '</span>'));
       last = re.lastIndex; continue;
     }
@@ -13802,25 +13810,40 @@ function w2sCond(T){
   let card = '';
   const navBtns = '<div style="margin-top:10px"><button class="qbtn" onclick="w2Undo()">重选本组</button>'
     + (w.pi < T.paragraphs.length - 1 ? '<button class="qbtn p" style="margin-left:6px" onclick="w2StepPi(' + (w.pi + 1) + ')">下一组 →</button>' : '') + '</div>';
-  if((r.descs || []).length){
+  /* 已命中的描述段（主分支 → 后续子分支顺序）；空描述段不产出正文 */
+  const hitBlock = (r.descs || []).length ? (() => {
     const n = r.descs.length;
-    card = '<div class="w2card"><div class="w2q">✓ 本组已命中 ' + n + ' 个描述段' + (n > 1 ? '（按主分支 → 子分支顺序展示含参内容）' : '') + '</div>'
-      + r.descs.map((d, di) => '<div class="w2qs">' + (n > 1 ? '第 ' + (di + 1) + ' 段 · ' : '') + esc(d.title || '描述段') + '</div>'
+    return '<div class="w2card"><div class="w2q">✓ 本组已命中 ' + n + ' 个描述段' + (n > 1 ? '（按主分支 → 子分支顺序展示含参内容）' : '') + '</div>'
+      + r.descs.map((d, di) => '<div class="w2qs">' + (n > 1 ? (di === 0 ? '主分支命中 · ' : '子分支命中 · ') : '') + esc(d.title || '描述段') + '</div>'
         + '<div class="w2rec">' + esc(w2FillRaw(d.content)) + '</div>').join('')
-      + navBtns + '</div>';
-  } else if(r.empty){
-    card = '<div class="w2card"><div class="w2q">◌ 空描述段 · 已自动跳过该条件选择</div>'
-      + '<div class="w2qs">该出口未配置正文，程序已跳过，无需填写描述内容。</div>' + navBtns + '</div>';
-  } else if(r.node && r.node.type === 'cond'){
-    card = '<div class="w2card q"><div class="w2q">' + esc(r.node.text) + '</div>'
-      + '<div class="w2qs">第 ' + (w.pi + 1) + ' 组 · ' + esc(T.paragraphs[w.pi].name) + ' · 第 ' + (r.trail.length + 1) + ' 层判定</div>'
-      + '<div class="w2brs">' + (r.node.branches || []).map((b, bi) =>
+      + (r.skippedEmpty ? '<div class="w2qs" style="color:#64748B">◌ 已跳过 ' + r.skippedEmpty + ' 个空描述段</div>' : '')
+      + '</div>';
+  })() : '';
+  /* 条件选择卡片：既用于段落首个条件，也用于描述段后追加的后续条件 */
+  const condBlock = nd => '<div class="w2card q"><div class="w2q">' + esc(nd.text) + '</div>'
+      + '<div class="w2qs">第 ' + (w.pi + 1) + ' 组 · ' + esc(T.paragraphs[w.pi].name) + ' · 第 ' + (r.trail.length + 1) + ' 层判定'
+      + ((r.descs || []).length ? '（前序描述段已命中，请继续选择后续条件）' : '') + '</div>'
+      + '<div class="w2brs">' + (nd.branches || []).map((b, bi) =>
           '<button class="w2br" onclick="w2ChooseIdx(' + bi + ')">'
           + '<span class="k ' + (qKind(b.kind) === 'y' ? 'y' : qKind(b.kind) === 'n' ? 'n' : '') + '">' + (qKind(b.kind) === 'y' ? '是' : qKind(b.kind) === 'n' ? '否' : '选项') + '</span>'
           + '<span>' + esc(b.label) + '</span>'
           + (b.node && b.node.type === 'desc' && b.node.empty ? '<span style="margin-left:auto;font-size:10.5px;color:#64748B">空描述段 · 自动跳过</span>'
             : (b.node ? '' : '<span style="margin-left:auto;font-size:10.5px;color:#C53030">未配置出口</span>')) + '</button>').join('')
       + '</div></div>';
+  if(r.pending && r.node && r.node.type === 'cond'){
+    /* 关键修复：描述段后挂接的后续条件必须继续显示，不能因已命中描述段而被隐藏 */
+    card = hitBlock + condBlock(r.node)
+      + '<div style="margin-top:10px"><button class="qbtn" onclick="w2Undo()">重选本组</button></div>';
+  } else if((r.descs || []).length){
+    card = hitBlock + (r.node === null
+      ? '<div class="w2card"><div class="w2q">⚠ 后续分支未配置内容</div><div class="w2qs">配置端此处为遗漏，请先在「密评测评模板」补齐，或点「重选本组」重新选择。</div>'
+        + '<div style="margin-top:6px"><button class="qbtn" onclick="w2Undo()">重选本组</button></div></div>'
+      : navBtns);
+  } else if(r.empty){
+    card = '<div class="w2card"><div class="w2q">◌ 空描述段 · 已自动跳过该条件选择</div>'
+      + '<div class="w2qs">该出口未配置正文，程序已跳过，无需填写描述内容。</div>' + navBtns + '</div>';
+  } else if(r.node && r.node.type === 'cond'){
+    card = condBlock(r.node);
   } else {
     card = '<div class="w2card"><div class="w2q">⚠ 该分支未配置内容</div><div class="w2qs">配置端此处为遗漏，请先在「密评测评模板」补齐。</div>'
       + '<div style="margin-top:6px"><button class="qbtn" onclick="w2Undo()">重选本组</button></div></div>';
@@ -14007,10 +14030,9 @@ function w2DocHtml(text){
       if(ov){
         out.push('<span class="w2ovr" title="已手工改写，点「改写」可再改">' + esc(String(w.params[n])).replace(/\n/g, '<br>') + '</span>');
       } else {
-        const hits = w2T().paragraphs.map((p, i) => w2Resolve(i))
-          .filter(r => r.node && r.node.type === 'desc').map(r => r.node);
+        const hits = w2HitDescs();
         out.push(hits.length ? hits.map(d => w2DocHtml(d.content)).filter(x => x).join('<br>')
-          : '<span class="w2ph miss">（条件选择尚未完成，暂无核查记录）</span>');
+          : '<span class="w2ph miss">' + (w2AllDone() ? '（空描述段，无核查正文）' : '（条件选择尚未完成，暂无核查记录）') + '</span>');
       }
       out.push(' <span class="w2lnk" onclick="w2EditRec()">✎ 改写</span>');
       last = re.lastIndex; continue;

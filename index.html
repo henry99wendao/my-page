@@ -585,6 +585,14 @@ table.tb.et2{border:1px solid #DCE5F0;border-radius:0;border-spacing:0;overflow:
 .objrow .handtag{margin-left:0}
 .dak-sel.todo{border-style:dashed;border-color:#CBD8EA;color:#8C9CB3;background:#FCFDFF}
 .dak-sel.todo:hover{border-color:#A9C1E4;color:#5B7CA8}
+.dak-sel.dak-btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:26px;padding:0 18px 0 8px;position:relative;font-family:inherit;line-height:1}
+.dak-sel.dak-btn::after{content:'▾';position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:10px;color:#8C9CB3;pointer-events:none}
+.dak-sel.dak-btn:hover,.dak-sel.dak-btn.open{border-color:#2B6CF6;color:#1F3352}
+.dak-menu{position:fixed;z-index:340;min-width:94px;background:#fff;border:1px solid #DCE5F2;border-radius:6px;box-shadow:0 8px 24px rgba(18,38,76,.16);padding:4px 0}
+.dak-opt{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 11px;font-size:12px;color:#3F4D66;cursor:pointer;white-space:nowrap;transition:background .1s,color .1s}
+.dak-opt:hover{background:#ECF5FF;color:#2B6CF6}
+.dak-opt.on{background:#F0F6FF;color:#1D5AE0;font-weight:600}
+.dak-opt.on::after{content:'✓';font-size:11px;color:#2B6CF6}
 /* ---------- v6 结果记录：富文本编辑器 + 可点参数 / 测评方式列 ---------- */
 .mcell{white-space:normal}
 .mtag{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;line-height:1.7;padding:1px 7px;border-radius:9px;background:#EEF4FF;border:1px solid #D6E2F8;color:#2C5B9E;white-space:nowrap}
@@ -896,8 +904,16 @@ table.tb.et2{border:1px solid #DCE5F0;border-radius:0;border-spacing:0;overflow:
 .rte-doc p.rt-h{font-weight:700;color:#2C5B9E;font-size:11px;margin-bottom:1px}
 .rte-doc ul,.rte-doc ol{margin:2px 0 4px;padding-left:18px}
 .rte-doc:empty:before{content:'点击此处编辑测评记录…';color:#C3CEDF}
+/* 列表中选择 DAK 后在结果记录富文本框下方只读展示的 DAK 结论描述（右上角红色 × 可删除） */
+.rte-dak-sum{position:relative;padding:6px 26px 6px 9px;border-top:1px dashed #DDE7F5;background:#F8FAFE;font-size:11.5px;line-height:1.68;color:#4A5D7A;user-select:text;cursor:default;word-break:break-word}
+.rte-dak-sum-txt{display:block}
+.rte-dak-sum-x{position:absolute;top:4px;right:5px;width:16px;height:16px;border:none;border-radius:50%;background:transparent;color:#F56C6C;font-size:13px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .12s,color .12s}
+.rte-dak-sum-x:hover{background:#FEF0F0;color:#E03131}
+.rt-dak-ro{margin:6px 0 0;padding-top:6px;border-top:1px dashed #DDE7F5;color:#4A5D7A}
 /* 记录正文里的参数 / 图位 chip（列表编辑器与记录预览共用） */
-.rt-par,.rt-log,.rt-img{display:inline-block;border-radius:3px;padding:0 4px;margin:0 1px;font-size:11px;line-height:1.7;cursor:pointer;border:1px solid #F3D2A6;background:#FFF6E8;color:#B4651A;white-space:nowrap}
+.rt-par,.rt-log,.rt-img,.rt-selp{display:inline-block;border-radius:3px;padding:0 4px;margin:0 1px;font-size:11px;line-height:1.7;cursor:pointer;border:1px solid #F3D2A6;background:#FFF6E8;color:#B4651A;white-space:nowrap}
+.rt-selp{background:#E7F7EE;border-color:#BBE5CD;color:#188F53}
+.rt-selp:hover{border-color:#74CCA0;background:#D8F3E4}
 .rt-log{background:#EEF4FF;border-color:#CADCF8;color:#2C5B9E}
 .rt-img{background:#F2F7FF;border-color:#D3E1F8;color:#3B6FB8;cursor:default}
 .rte .rt-img{cursor:pointer;transition:.12s}
@@ -1020,8 +1036,51 @@ table.tb.et2{border:1px solid #DCE5F0;border-radius:0;border-spacing:0;overflow:
 .qttab.add .qx,.qltab.add .qx{display:none}
 .qbody.nol{grid-template-columns:1fr 296px}
 .qbody.nol.mind{grid-template-columns:1fr}
-.qbody{flex:1;min-height:0;display:grid;grid-template-columns:224px 1fr 296px}
-.ql{background:#fff;border-right:1px solid var(--qline);display:flex;flex-direction:column;overflow:hidden}
+.qbody{flex:1;min-height:0;display:grid;grid-template-columns:232px 1fr 296px}
+.ql{background:#fff;border-right:1px solid var(--qline);display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.ql-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 10px;border-bottom:1px solid var(--qline);background:#FAFBFD;flex:none}
+.ql-ht{font-size:11.5px;font-weight:700;color:#2E3B55;letter-spacing:.2px}
+.ql-tog{border:1px solid var(--qline);background:#fff;color:var(--qsub);border-radius:4px;padding:2px 7px;font-size:11px;line-height:1.4;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:3px;transition:.14s}
+.ql-tog:hover{border-color:var(--qb);color:var(--qb);background:var(--qbs)}
+.ql-sec{display:flex;flex-direction:column;min-height:0;border-bottom:1px solid var(--qline)}
+.ql-sec.ql-layers{flex:0 1 auto;max-height:42%}
+.ql-sec.ql-targets{flex:1 1 0}
+.ql-sec.ql-steps{flex:none;border-bottom:none;background:#FAFBFD;padding:8px 10px 10px}
+.ql-sec-h{display:flex;align-items:center;gap:5px;padding:7px 10px 5px;font-size:10.5px;font-weight:700;color:var(--qsub);letter-spacing:.4px;flex:none}
+.ql-sec.ql-steps .ql-sec-h{padding:0 0 6px}
+.ql-sec-h i{font-style:normal;font-size:10px;background:#EDF0F5;color:var(--qsub);border-radius:8px;padding:0 5px;font-weight:600}
+.ql-add{margin-left:auto;border:1px dashed var(--qline);background:#fff;color:var(--qsub);border-radius:4px;padding:1px 6px;font-size:10.5px;cursor:pointer;font-family:inherit;line-height:1.5;transition:.14s}
+.ql-add:hover{border-color:var(--qb);color:var(--qb);background:var(--qbs)}
+.ql-list{flex:1;min-height:0;overflow:auto;padding:2px 8px 8px}
+.ql-item{position:relative;display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:5px;font-size:12px;color:#475569;cursor:pointer;border:1px solid transparent;margin-bottom:2px;transition:.12s}
+.ql-item:hover{background:#F5F8FE;border-color:#E2EBF8;color:var(--qb)}
+.ql-item.on{background:var(--qbs);border-color:#C9DAF8;color:var(--qb);font-weight:600}
+.ql-item .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ql-item u{text-decoration:none;font-size:9.5px;background:#EDF0F5;color:var(--qsub);border-radius:7px;padding:0 5px;line-height:1.65;flex:none}
+.ql-item.on u{background:var(--qb);color:#fff}
+.ql-item u.w{background:var(--qos);color:var(--qorg)}
+.ql-item .qx{position:absolute;top:50%;right:4px;transform:translateY(-50%);width:15px;height:15px;border-radius:50%;background:#F56C6C;color:#fff;font-size:11px;line-height:15px;text-align:center;font-weight:700;opacity:0;pointer-events:none;z-index:2;border:none;padding:0;cursor:pointer;box-shadow:0 1px 3px rgba(245,108,108,.45);transition:opacity .12s;font-family:inherit}
+.ql-item:hover .qx{opacity:1;pointer-events:auto}
+.ql-item .qx:hover{background:#E04848}
+.ql-step{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:6px;font-size:12px;color:#4A5A75;cursor:pointer;margin-bottom:4px;border:1px solid transparent;background:#fff;transition:.14s}
+.ql-step:last-child{margin-bottom:0}
+.ql-step:hover{background:var(--qbs);border-color:#D2E1FA;color:var(--qb)}
+.ql-step.on{background:var(--qb);border-color:var(--qb);color:#fff;font-weight:700;box-shadow:0 2px 6px rgba(59,111,219,.24)}
+.ql-step i{width:18px;height:18px;border-radius:50%;background:#E4EAF4;color:#6E7E97;font-style:normal;font-size:10px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.ql-step.on i{background:rgba(255,255,255,.26);color:#fff}
+.ql-step .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ql-step u{text-decoration:none;font-size:9.5px;background:rgba(0,0,0,.06);border-radius:7px;padding:0 5px;line-height:1.65;color:inherit;flex:none}
+.ql-step.on u{background:rgba(255,255,255,.24)}
+.ql.fold{align-items:center;padding:8px 4px;gap:8px;background:#FAFBFD}
+.ql-exp{width:30px;height:28px;border:1px solid var(--qline);border-radius:6px;background:#fff;color:var(--qsub);font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;transition:.14s}
+.ql-exp:hover{border-color:var(--qb);color:var(--qb);background:var(--qbs)}
+.ql-fsep{width:24px;height:1px;background:var(--qline);flex:none}
+.ql-fsteps{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none}
+.ql-fstep{width:30px;height:30px;border-radius:7px;border:1px solid var(--qline);background:#fff;color:#5A6B85;font-size:11.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:.14s}
+.ql-fstep:hover{border-color:var(--qb);color:var(--qb);background:var(--qbs)}
+.ql-fstep.on{background:var(--qb);border-color:var(--qb);color:#fff;box-shadow:0 2px 6px rgba(59,111,219,.26)}
+.ql-fctx{margin-top:auto;writing-mode:vertical-rl;font-size:11px;color:var(--qsub);letter-spacing:2px;padding:8px 4px;border-radius:5px;cursor:pointer;user-select:none;transition:.14s;max-height:160px;overflow:hidden;text-overflow:ellipsis}
+.ql-fctx:hover{background:var(--qbs);color:var(--qb)}
 .qblk{padding:9px 10px;border-bottom:1px solid var(--qline)}
 .qblk-t{font-size:10.5px;font-weight:700;color:var(--qsub);letter-spacing:.4px;margin-bottom:5px;display:flex;align-items:center;gap:5px}
 .qblk-t .r{margin-left:auto;font-weight:400}
@@ -1050,7 +1109,7 @@ table.tb.et2{border:1px solid #DCE5F0;border-radius:0;border-spacing:0;overflow:
 .qovr .ct{font-size:9.5px;color:var(--qsub);white-space:nowrap}
 .qmid{overflow:hidden;padding:12px 16px;display:flex;flex-direction:column;min-height:0}
 .qmid .qscroll{flex:1;min-height:0;overflow:auto}
-.qchips{display:flex;gap:7px;flex-wrap:wrap;align-items:center;padding:6px 0 10px;margin-bottom:10px;border-bottom:1px dashed var(--qline)}
+.qchips{display:flex;gap:7px;flex-wrap:wrap;align-items:center;padding:0 0 9px;margin-bottom:8px;border-bottom:1px dashed var(--qline)}
 .qchip{position:relative;padding:5px 11px;border:1px solid var(--qline);border-radius:6px;font-size:11.5px;background:#fff;cursor:pointer;display:flex;align-items:center;gap:5px}
 .qchip:hover{border-color:var(--qb);color:var(--qb)}
 .qchip.on{background:var(--qb);border-color:var(--qb);color:#fff;font-weight:600}
@@ -1151,11 +1210,22 @@ table.tb.et2{border:1px solid #DCE5F0;border-radius:0;border-spacing:0;overflow:
 .qop:hover{border-color:var(--qb);color:var(--qb);background:var(--qbs)}
 .qop.del:hover{border-color:var(--qrd);color:var(--qrd);background:var(--qrs)}
 .qbr{position:relative;margin:2px 0}
-.qbl{display:inline-flex;align-items:center;gap:3px;padding:0 6px;border-radius:3px;font-size:10.5px;font-weight:700;margin:3px 0 2px}
+.qbl{display:inline-flex;align-items:center;gap:3px;padding:0 6px;border-radius:3px;font-size:10.5px;font-weight:700;margin:3px 0 2px;cursor:pointer}
 .qbl.y{background:var(--qgs);color:var(--qgr);border:1px solid var(--qgl)}
 .qbl.n{background:var(--qrs);color:var(--qrd);border:1px solid var(--qrl)}
 .qbl.o{background:var(--qps);color:var(--qpur);border:1px solid var(--qpl)}
-.qbl.sel{box-shadow:0 0 0 2px rgba(59,111,219,.30)}
+.qbl.sel{width:auto;padding:0 6px;border-radius:3px;font-size:10.5px;box-shadow:0 0 0 2px rgba(59,111,219,.35)}
+.qbl.y.sel{background:var(--qgs);border-color:var(--qgl);color:var(--qgr)}
+.qbl.n.sel{background:var(--qrs);border-color:var(--qrl);color:var(--qrd)}
+.qbl.o.sel{background:var(--qps);border-color:var(--qpl);color:var(--qpur)}
+.qbr-jmp{margin-left:5px;height:21px;padding:0 6px;border:1px solid #D9E2F2;border-radius:10px;background:#F8FAFE;color:#5B6B84;font-size:10px;font-family:inherit;cursor:pointer;outline:none;vertical-align:middle;max-width:190px}
+.qbr-jmp:hover{border-color:#7E6BC4;color:#5B3D96}
+.qbr-jmp.on{border-color:#C9B6F2;background:#F4F0FC;color:#5B3D96;font-weight:600}
+.qmiss.jmp{border-color:#C9B6F2;background:#FAF8FF;color:#5B3D96;border-style:solid}
+.qmiss.jmp span{color:#5B3D96;font-weight:600}
+.qmlbl.sel{width:auto;padding:1px 7px;border-radius:9px;font-size:10px;box-shadow:0 0 0 2px rgba(59,111,219,.45);border-color:#3B6FDB}
+.qmlbl .qjmp-b{display:inline-block;margin-left:4px;padding:0 4px;border-radius:6px;background:#EFE8FC;color:#5B3D96;font-size:9px;font-weight:600}
+.qmn.miss.jmp{border-color:#C9B6F2;background:#FAF8FF;color:#5B3D96;border-style:solid;font-weight:600}
 .qdn{display:flex;gap:7px;align-items:flex-start;background:var(--qos);border:1px solid var(--qol);border-radius:6px;padding:6px 8px;margin:3px 0;max-width:640px;cursor:pointer}
 .qdn:hover{border-color:var(--qorg)}
 .qdn.sel{border-color:var(--qorg);box-shadow:0 0 0 2px rgba(194,112,22,.16)}
@@ -1247,7 +1317,9 @@ table.tb.et2{border:1px solid #DCE5F0;border-radius:0;border-spacing:0;overflow:
 .qmn.desc.empty span{color:#8A99AE}
 .qr{background:#fff;border-left:1px solid var(--qline);display:flex;flex-direction:column;overflow:hidden}
 /* 思维导图模式：右栏变为浮层抽屉，画布占满整行 */
-.qbody.mind{grid-template-columns:224px 1fr;position:relative}
+.qbody.mind{grid-template-columns:232px 1fr;position:relative}
+.qbody.navfold{grid-template-columns:44px 1fr 296px}
+.qbody.navfold.mind{grid-template-columns:44px 1fr}
 .qbody.mind .qmid{display:flex;flex-direction:column;min-height:0}
 .qbody.mind .qmid .qscroll{display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .qbody.mind .qtree{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:0}
@@ -1315,6 +1387,16 @@ textarea.qinp{min-height:88px;line-height:1.65;resize:vertical}
 .qpcats .qpc:hover{border-color:var(--qb);color:var(--qb)}
 .qpcats .qpc.on{background:var(--qb);border-color:var(--qb);color:#fff;font-weight:600}
 .qpcats .qpc em{font-style:normal;font-size:9.5px;opacity:.82}
+.qpfreq{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;margin-left:8px;padding-left:10px;border-left:1px solid var(--qline)}
+.qpfreq-lb{font-size:11px;font-weight:600;color:#41506B;white-space:nowrap}
+.qpf-tag{display:inline-flex;align-items:center;gap:3px;height:23px;padding:0 8px;border:1px solid #C9DCF5;border-radius:4px;background:#F4F8FF;color:#1F4B99;font-size:11px;font-weight:500;cursor:pointer;white-space:nowrap;transition:border-color .12s,background .12s,color .12s,box-shadow .12s}
+.qpf-tag.t-image{border-color:#BDE5CE;background:#F2FBF6;color:#1F6E43}
+.qpf-tag.t-select{border-color:#F3D6A4;background:#FFF9EE;color:#9A5B06}
+.qpf-tag.t-logic{border-color:#D8CBF2;background:#F8F5FF;color:#5B3D96}
+.qpf-tag:hover{border-color:var(--qb);background:var(--qb);color:#fff;box-shadow:0 1px 4px rgba(59,111,219,.18)}
+.qpf-tag .tk{font-size:9.5px;font-weight:700;opacity:.85}
+.qpf-tag em{font-style:normal;font-size:9.5px;opacity:.68;margin-left:1px}
+.qpf-tag:hover .tk,.qpf-tag:hover em{color:#fff;opacity:.95}
 .qpgrps{display:flex;flex-direction:column;gap:7px}
 .qpgrp-h{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;color:#41506B;margin-bottom:4px}
 .qpgrp-h:before{content:'';width:3px;height:11px;border-radius:2px;background:var(--qb)}
@@ -1660,7 +1742,7 @@ table.tb.qpt td{padding:5px 10px;font-size:11.5px;height:auto;line-height:1.5}
 .qsec{background:#fff;border:1px solid var(--qline);border-radius:8px;padding:12px 14px;margin-bottom:12px}
 .qsec-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .qsec-h .t{font-size:13.5px;font-weight:700}
-.qsec-h .s{margin-left:auto;display:flex;gap:6px}
+.qsec-h .s{margin-left:auto;display:flex;align-items:center;gap:6px}
 .qsec .sub{font-size:11.5px;color:var(--qsub);line-height:1.7;margin-bottom:10px}
 .qkbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#FAFCFF;border:1px solid #E6EDF8;border-radius:6px;padding:7px 9px;margin-bottom:10px}
 .qkbar .chk{display:flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--qline);border-radius:5px;padding:3px 8px;font-size:11.5px;color:#33425C;cursor:pointer;user-select:none}
@@ -1770,16 +1852,18 @@ table.tb.qpt td{padding:5px 10px;font-size:11.5px;height:auto;line-height:1.5}
 .qrte .rte-tb{opacity:1;padding:4px 8px;gap:2px}
 .qrte .rte-tb .qins{width:auto;padding:0 7px;font-size:10.5px;color:#2E59B8;background:#EEF4FF;border:1px solid #D3E2FA;border-radius:3px;height:20px;margin-left:2px}
 .qrte .rte-tb .qins:hover{background:#E1ECFF;border-color:#9EBDF3;color:#1D47A8}
+.qrte .rte-tb .qins.sel{color:#5B3D96;background:#F4F0FC;border-color:#D8C9F5}
+.qrte .rte-tb .qins.sel:hover{background:#EAE1FB;border-color:#B99EEB;color:#45297B}
 .qrte .rte-tb .qins.img{color:#1D7B4C;background:#EFFAF4;border-color:#C8EBD8}
 .qrte .rte-tb .qins.img:hover{background:#E2F6EB;border-color:#9ADAB7}
 .qrte .rte-doc{font-size:12.5px;line-height:1.95;color:#2C3A50;padding:10px 12px;min-height:74px;max-height:220px}
 .qrte.qrte-chk .rte-doc{min-height:130px;max-height:290px}
 .qrte .rte-doc p.rt-h{font-size:12px;color:#2457A7;margin:6px 0 3px}
 .qrte .rte-doc p.rt-h:first-child{margin-top:0}
-.qrte .rt-par,.qrte .rt-img,.qrte .rt-log{font-size:12px;padding:1px 6px;margin:0 2px;cursor:pointer;transition:.12s}
+.qrte .rt-par,.qrte .rt-selp,.qrte .rt-img,.qrte .rt-log{font-size:12px;padding:1px 6px;margin:0 2px;cursor:pointer;transition:.12s}
 .qrte .rt-img:hover{border-color:#7EA9EB;background:#E6F0FF}
 .qrte .rt-log:hover{border-color:#8BAFEF;background:#E2EDFF}
-.qrte .rt-par[data-editing],.qrte .rt-img[data-editing],.qrte .rt-log[data-editing]{padding:0 2px;background:#fff;border-color:#2B6CF6;box-shadow:0 0 0 2px rgba(43,108,246,.14)}
+.qrte .rt-par[data-editing],.qrte .rt-selp[data-editing],.qrte .rt-img[data-editing],.qrte .rt-log[data-editing]{padding:0 2px;background:#fff;border-color:#2B6CF6;box-shadow:0 0 0 2px rgba(43,108,246,.14)}
 .qrte .rt-pin{font-size:12px;width:116px;padding:0 4px}
 .qrte .rt-pdel{border:none;background:none;color:#9BA8BC;cursor:pointer;font-size:12px;line-height:1;padding:0 3px;vertical-align:middle}
 .qrte .rt-pdel:hover{color:#D93025}
@@ -1806,9 +1890,10 @@ table.tb.qpt td{padding:5px 10px;font-size:11.5px;height:auto;line-height:1.5}
 .qrte.qdesc-rte .rte-tb{flex-wrap:wrap;height:auto;row-gap:3px}
 .qrte.qdesc-rte .rte-doc{min-height:132px;max-height:240px;overflow:auto;font-size:12px;line-height:1.85;padding:8px 9px}
 .qrte.qdesc-rte .rte-doc p{margin:0 0 4px}
-.qrte.qdesc-rte .rt-par,.qrte.qdesc-rte .rt-img,.qrte.qdesc-rte .rt-log,.qrte.qdesc-rte .rt-pick{font-size:11px}
+.qrte.qdesc-rte .rt-par,.qrte.qdesc-rte .rt-selp,.qrte.qdesc-rte .rt-img,.qrte.qdesc-rte .rt-log,.qrte.qdesc-rte .rt-pick{font-size:11px}
 .qmod-ps{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px;align-items:center}
 .qmod-ps span{font-size:10.5px;border-radius:4px;padding:1px 6px;background:var(--qbs);color:var(--qb);font-weight:500}
+.qmod-ps span.sel{background:#E7F7EE;color:#188F53}
 .qmod-ps span.img{background:var(--qgs);color:var(--qgr)}
 .qmod-ps span.lg{background:var(--qps);color:var(--qpur)}
 .qmi-hd{padding:4px 9px 5px;font-size:10.5px;color:#7C8AA3;font-weight:600;border-bottom:1px solid #EEF1F6;margin-bottom:3px;white-space:nowrap}
@@ -1869,6 +1954,13 @@ table.tb.qpt td{padding:5px 10px;font-size:11.5px;height:auto;line-height:1.5}
 .w2br .k{font-size:9.5px;padding:1px 6px;border-radius:8px;background:#EEF2F8;color:#7B8AA1;font-weight:600}
 .w2br .k.y{background:#E9F7EF;color:#219A5B}
 .w2br .k.n{background:#FEF3F3;color:#C53030}
+.w2br-jmp{margin-left:auto;font-size:10.5px;padding:1px 7px;border-radius:10px;background:#F4F0FC;color:#5B3D96;border:1px solid #DCCDF3;font-weight:600;white-space:nowrap}
+.w2p.skipped{background:#F4F6FA;border-style:dashed;border-color:#D5DEEC;color:#94A3B8;text-decoration:line-through}
+.w2jmp-box{display:flex;align-items:center;gap:8px;padding:8px 11px;margin-bottom:9px;border-radius:7px;background:#F6F2FE;border:1px solid #D9C9F5;color:#4C2F8A;font-size:11.5px;line-height:1.5}
+.w2jmp-box .jm-i{flex:none;font-size:13px;font-weight:700;color:#6E47C5}
+.w2jmp-box .jm-b{flex:1;min-width:0}
+.w2jmp-box .qbtn{flex:none;border-color:#CEBAF2;color:#5B3D96;background:#fff}
+.w2jmp-box .qbtn:hover{background:#EFE8FC}
 .w2bc{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;font-size:11px;color:#8C9CB3}
 .w2bc b{font-weight:400;background:#EFF5FF;border:1px solid #D6E4FB;color:#2B6CF6;border-radius:10px;padding:1px 8px}
 .w2rec{font-size:12px;line-height:1.85;color:#33425C;white-space:pre-wrap;background:#FCFDFF;border:1px solid #EDF1F8;border-radius:6px;padding:10px 12px}
@@ -1885,12 +1977,33 @@ table.tb.qpt td{padding:5px 10px;font-size:11.5px;height:auto;line-height:1.5}
 .w2ro.part b{color:#B86612}
 .w2ro.bad b{color:#C53030}
 .w2ro.na b{color:#6E809E}
-.w2imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.w2imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:10px}
 .w2img{border:1px dashed #D8E1EE;border-radius:7px;padding:7px;background:#FCFDFF;text-align:center;cursor:pointer}
 .w2img:hover{border-color:#9FBCE8}
 .w2img.sel{border:1px solid #2B6CF6;background:#F7FAFF;box-shadow:0 0 0 2px rgba(43,108,246,.14)}
-.w2img .ops{margin-top:5px;display:flex;gap:4px;justify-content:center}
+.w2img .ops{margin-top:6px;display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
 .w2img .ops:empty{display:none}
+.w2img .ops .qbtn.gal{color:#2B6CF6;border-color:#C7DCFC;background:#F4F8FF}
+.w2img .ops .qbtn.gal:hover{background:#E8F1FF;border-color:#8FB5F8}
+.qdlg.w2gal{width:860px;max-width:92vw;max-height:84vh;padding:0;display:flex;flex-direction:column;overflow:hidden}
+.w2gal-h{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid #EEF2F8;background:#fff;flex:none}
+.w2gal-h .t{font-size:15px;font-weight:700;color:#1B2B45}
+.w2gal-h .flt{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#2B6CF6;background:#EFF5FF;border:1px solid #D2E3FD;border-radius:12px;padding:3px 10px 3px 8px;cursor:pointer;user-select:none;transition:background .12s,border-color .12s,color .12s}
+.w2gal-h .flt:hover{background:#E3EEFF;border-color:#B4D0FA}
+.w2gal-h .flt input[type="checkbox"]{width:13px;height:13px;margin:0;accent-color:#2B6CF6;cursor:pointer;flex:none}
+.w2gal-h .flt.off{color:#6E7E97;background:#F5F7FA;border-color:#DCE3EE}
+.w2gal-h .flt.off:hover{background:#EDF2FA;border-color:#C8D4E6;color:#3F4D66}
+.w2gal-h .x{margin-left:auto;border:1px solid #E1E9F5;background:#F7F9FC;width:28px;height:28px;border-radius:6px;cursor:pointer;color:#6E7E97;font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.w2gal-h .x:hover{background:#EDF2FA;color:#1B2B45}
+.w2gal-b{padding:14px 18px 18px;flex:1;min-height:220px;overflow:auto;background:#fff}
+.w2gal-sub{font-size:12px;color:#7B8AA1;margin:0 2px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.w2gal-card{cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .12s}
+.w2gal-card:hover{border-color:#2B6CF6;box-shadow:0 4px 14px rgba(43,108,246,.14);transform:translateY(-1px)}
+.w2gal-card .pic{position:relative}
+.w2gal-card .pic .pick-ov{position:absolute;inset:0;background:rgba(20,46,96,.36);color:#fff;font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s}
+.w2gal-card:hover .pic .pick-ov{opacity:1}
+.w2gal-card .src-tag{font-size:10.5px;color:#8C9CB3;padding:0 10px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w2gal-f{padding:10px 18px;border-top:1px solid #EEF2F8;background:#FAFCFF;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:none}
 .w2img .bx .up{font-size:10.5px;color:#7B8AA1;line-height:1.55}
 .w2img .bx .ms{font-size:10.5px;color:#98A6BC}
 .w2img .lb{font-size:10.5px;color:#5A6B85;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1939,6 +2052,26 @@ table.tb.qpt td{padding:5px 10px;font-size:11.5px;height:auto;line-height:1.5}
 .w2bn{margin-top:10px;background:#F2FAF5;border:1px solid #CFEBD9;border-radius:7px;padding:8px 11px;font-size:11.5px;line-height:1.7;color:#2C7A50;display:flex;gap:7px;align-items:flex-start}
 .w2bn em{font-style:normal;color:#219A5B;font-weight:700}
 .w2bn b{font-weight:600;color:#1F6B44}
+/* 操作指引 › 测评记录下方：DAK 与评分（含 Ra / Rk）选择卡片 */
+.w2dak-box{margin-top:12px;border:1px solid #DCE7F8;border-radius:9px;background:#F8FBFF;padding:12px 15px}
+.w2dak-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.w2dak-hd .t{font-size:12.5px;font-weight:700;color:#1F3352;display:inline-flex;align-items:center;gap:6px}
+.w2dak-hd .t i{display:inline-block;width:3px;height:13px;border-radius:2px;background:#2B6CF6}
+.w2dak-hd .f{font-size:11px;color:#7D8DA6}
+.w2dak-grid{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.w2dak-item{display:flex;align-items:center;gap:8px;min-height:30px}
+.w2dak-item .lb{font-size:12px;color:#5A6B85;font-weight:600;white-space:nowrap}
+.w2dak-box .dak-sel{height:30px;width:96px;font-size:12.5px;border-radius:5px;padding:0 6px}
+.w2dak-score{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
+.w2dak-score .score2{font-size:16px}
+.w2dak-score .na{font-size:13px;font-weight:700;color:#8C9CB3}
+.w2dak-score .su{font-size:11px;color:#8C9CB3;margin-left:3px}
+.w2dak-facs{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
+.w2dak-box .scf{justify-content:flex-start;margin-top:0;gap:4px}
+.w2dak-box .scf .lb{font-size:11px;color:#5A6B85;font-weight:600;margin-right:2px}
+.w2dak-box .scf .op{font-size:11.5px;line-height:1.6;padding:0 8px;border-radius:10px}
+.w2dak-sum{margin-top:9px;padding-top:8px;border-top:1px dashed #DDE7F5;font-size:11.5px;line-height:1.65;color:#4A5D7A}
+.w2dak-sum b{font-weight:600;color:#2C5B9E}
 .w2prg{width:96px;height:3px;border-radius:2px;background:#E7ECF4;overflow:hidden;flex:none}
 .w2prg i{display:block;height:100%;background:#2B6CF6;border-radius:2px}
 .w2flab{font-size:11.5px;color:#8C9CB3;white-space:nowrap;margin-right:auto}
@@ -2660,6 +2793,7 @@ const S = {
   libH:218, libFold:false,
   libQp:'', libQm:'',        /* v15 底部页签「参数库 / 模块库」搜索关键词（各记各的，切页签不丢） */
   libCat:'all',              /* v18 底部参数库分类筛选：all / text / image / select / logic */
+  parUseHits:{},             /* 参数库本次会话点击/拖入使用频次累加（配合全模板引用频次展示常用参数） */
   pgQp:'', pgQm:'',          /* v15 顶栏「参数库 / 模块库」维护页搜索关键词 */
   pgParPage:1,               /* 密评公共参数列表当前页 */
   pgParSize:10,              /* 密评公共参数每页条数 */
@@ -2680,7 +2814,7 @@ function rowMarkManual(r){
 }
 function getRow(indId, objId){
   const k = rowKey(indId, objId);
-  if(!S.rows[k]) S.rows[k] = { dak:'', score:null, concl:'待确认', record:'', imgs:[], gallery:[], tplId:null, status:'pending', at:'', html:'', methods:['访谈','文档审查'], ra:null, rk:null };
+  if(!S.rows[k]) S.rows[k] = { dak:'', dakSummary:'', score:null, concl:'待确认', record:'', imgs:[], gallery:[], tplId:null, status:'pending', at:'', html:'', methods:['访谈','文档审查'], ra:null, rk:null };
   if(!Array.isArray(S.rows[k].gallery)) S.rows[k].gallery = [];
   return S.rows[k];
 }
@@ -2950,11 +3084,11 @@ function evalKeepSnap(indId, objId){
   if(!body) return null;
   const snap = { top: body.scrollTop, left: body.scrollLeft, rowTop: null };
   if(indId && objId){
-    const key = "setRowDak('" + indId + "','" + objId + "'";
+    const rKey = rowKey(indId, objId);
     const rows = body.querySelectorAll('.et2 tbody tr');
     for(let i = 0; i < rows.length; i++){
-      const sel = rows[i].querySelector('select.dak-sel');
-      if(sel && (sel.getAttribute('onchange') || '').indexOf(key) >= 0){
+      const sel = rows[i].querySelector('.dak-sel[data-dak-row="' + rKey + '"]');
+      if(sel){
         snap.rowTop = rows[i].getBoundingClientRect().top - body.getBoundingClientRect().top;
         break;
       }
@@ -2968,12 +3102,12 @@ function evalKeepRestore(snap, indId, objId){
   if(!body) return;
   let top = snap.top;
   if(snap.rowTop != null && indId && objId){
-    const key = "setRowDak('" + indId + "','" + objId + "'";
+    const rKey = rowKey(indId, objId);
     const rows = body.querySelectorAll('.et2 tbody tr');
     let hit = null;
     for(let i = 0; i < rows.length; i++){
-      const sel = rows[i].querySelector('select.dak-sel');
-      if(sel && (sel.getAttribute('onchange') || '').indexOf(key) >= 0){ hit = { tr: rows[i], sel: sel }; break; }
+      const sel = rows[i].querySelector('.dak-sel[data-dak-row="' + rKey + '"]');
+      if(sel){ hit = { tr: rows[i], sel: sel }; break; }
     }
     if(hit){
       const curTop = hit.tr.getBoundingClientRect().top - body.getBoundingClientRect().top;
@@ -4296,7 +4430,72 @@ function rowFacTxt(r){
   return out.join(' · ');
 }
 /* 只改 DAK 档位 / 只改 Ra·Rk，都走这一条重算链，保证「DAK-评分-符合情况-记录」四者一致 */
-function rowApplyDak(r, dak, fac){
+function dakSummaryText(dak){
+  const s = String(dak || '').trim();
+  if(!DAK_RULE[s]) return '';
+  const d = s.charAt(0), a = s.charAt(1), k = s.charAt(2);
+  const dTxt = d === '√' ? '密码使用有效' : d === '×' ? '密码使用无效' : '密码使用不适用';
+  const aTxt = a === '√' ? '密码算法/技术合规' : a === '×' ? '密码算法/技术不合规' : '密码算法/技术不适用';
+  const kTxt = k === '√' ? '密钥管理安全' : k === '×' ? '密钥管理不安全' : '密钥管理不适用';
+  return '综上所述，' + dTxt + '，' + aTxt + '，' + kTxt + '。';
+}
+/* 清理历史写入正文内的 [data-dak-summary="1"] 段落，确保正文与底部只读 DAK 描述互不重复 */
+function rowStripDakSummaryHtml(r){
+  if(!r || !r.html) return;
+  const box = document.createElement('div');
+  box.innerHTML = r.html;
+  const marked = box.querySelectorAll('[data-dak-summary="1"]');
+  if(!marked.length) return;
+  let removed = false;
+  for(let i = 0; i < marked.length; i++){
+    const el = marked[i];
+    const t = String(el.textContent || '').trim();
+    if(!t || /^综上所述[，,]/.test(t)){ el.remove(); removed = true; }
+    else el.removeAttribute('data-dak-summary');
+  }
+  if(removed){
+    rtSelFix(box);
+    r.html = box.innerHTML;
+    r.record = rtText(box);
+  }
+}
+/* 根据所选 DAK，将动态结论句同步到该行「结果记录」富文本框下方的只读展示区 */
+function rowSyncDakSummary(r){
+  const txt = dakSummaryText(r && r.dak);
+  if(!r || !txt) return;
+  rowStripDakSummaryHtml(r);
+  r.dakSummary = txt;
+}
+function rowClearDakSummary(r){
+  if(!r) return;
+  r.dakSummary = '';
+  rowStripDakSummaryHtml(r);
+}
+function rowFullRecordText(r){
+  if(!r) return '';
+  const body = String(r.record || '').trim();
+  const sum = String(r.dakSummary || '').trim();
+  if(body && sum) return body + '\n' + sum;
+  return body || sum;
+}
+function rowFullRecordHtml(r, forDetail){
+  if(!r) return '';
+  let recHtml = '';
+  if(r.html && String(r.html).replace(/<br\s*\/?>|&nbsp;|<p>\s*<\/p>|<div>\s*<\/div>/gi, '').trim()){
+    recHtml = rtStatic(r.html);
+    if(forDetail) recHtml = recHtml.replace(/\/#([^#\n]+)#\//g, '<span class="ev-ph">/#$1#/</span>');
+  } else if(r.record && String(r.record).trim()){
+    recHtml = forDetail
+      ? String(r.record).split(/\n+/).map(p => '<p>' + evPhHtml(p) + '</p>').join('')
+      : esc(r.record);
+  }
+  const sum = String(r.dakSummary || '').trim();
+  if(sum){
+    recHtml += '<p class="rt-dak-ro">' + esc(sum) + '</p>';
+  }
+  return recHtml;
+}
+function rowApplyDak(r, dak, fac, opts){
   const rule = DAK_RULE[dak];
   if(!rule){ r.dak = dak; return { concl:r.concl, scoreTxt:rowScoreTxt(r), fac:'' }; }
   const ra = (fac && fac.ra != null) ? fac.ra : r.ra;
@@ -4307,6 +4506,7 @@ function rowApplyDak(r, dak, fac){
   r.rk = rule.rk.length ? (rule.rk.indexOf(Number(rk)) >= 0 ? Number(rk) : 1) : null;
   r.score = dakScore(dak, r.ra, r.rk);
   rowSyncRecord(r);
+  if(opts && opts.syncSummary) rowSyncDakSummary(r);
   return { concl:r.concl, scoreTxt:rowScoreTxt(r), fac:rowFacTxt(r) };
 }
 /* 结果记录里的 DAK / 符合情况 / 得分 / RK 修正是参数 chip，跟着新档位一起改 */
@@ -4336,25 +4536,66 @@ function rowSyncRecord(r){
     r.record = rtText(box);
   }
 }
+function evCloseDakDd(){
+  const m = document.getElementById('ev-dak-menu');
+  if(m) m.remove();
+  const opened = document.querySelectorAll('.dak-btn.open');
+  for(let i = 0; i < opened.length; i++) opened[i].classList.remove('open');
+}
+function evOpenDakDd(btn, indId, objId, ev){
+  if(ev) ev.stopPropagation();
+  const wasOpen = btn && btn.classList && btn.classList.contains('open');
+  evCloseDakDd();
+  if(wasOpen || !btn) return;
+  const r = getRow(indId, objId);
+  const cur = r.dak || '待确认';
+  btn.classList.add('open');
+  const menu = document.createElement('div');
+  menu.id = 'ev-dak-menu';
+  menu.className = 'dak-menu';
+  menu.innerHTML = DAK_OPTS.map(v =>
+    '<div class="dak-opt' + (cur === v ? ' on' : '') + '" data-val="' + v + '" onclick="event.stopPropagation();setRowDak(\'' + indId + '\',\'' + objId + '\',\'' + v + '\')">' + v + '</div>'
+  ).join('');
+  document.body.appendChild(menu);
+  const br = btn.getBoundingClientRect();
+  const mw = Math.max(br.width, menu.offsetWidth || 94);
+  const mh = menu.offsetHeight || 220;
+  let left = Math.min(br.left, window.innerWidth - mw - 8);
+  let top = br.bottom + 3;
+  if(top + mh > window.innerHeight - 8 && br.top - mh - 3 > 8) top = br.top - mh - 3;
+  menu.style.minWidth = mw + 'px';
+  menu.style.left = Math.max(8, left) + 'px';
+  menu.style.top = Math.max(8, top) + 'px';
+}
+document.addEventListener('click', function(e){
+  if(e.target && e.target.closest && (e.target.closest('#ev-dak-menu') || e.target.closest('.dak-btn'))) return;
+  evCloseDakDd();
+});
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') evCloseDakDd(); });
+window.addEventListener('scroll', evCloseDakDd, true);
 function setRowDak(indId, objId, v){
+  evCloseDakDd();
   const r = getRow(indId, objId);
   if(v === '待确认'){
-    /* 只有在列表里手工维护过的行才允许退回未填；操作指引回填的行保持原数据，避免误清 */
-    if(r.status === 'manual'){
-      r.dak = ''; r.score = null; r.concl = '待确认'; r.ra = null; r.rk = null; r.status = 'pending'; r.at = '';
-      renderMain({ indId, objId }); toast('该行已清空 DAK，状态回到「待确认」');
-    } else renderMain({ indId, objId });
+    r.dak = ''; r.score = null; r.concl = '待确认'; r.ra = null; r.rk = null;
+    if(r.status === 'manual') r.status = 'pending';
+    rowClearDakSummary(r);
+    renderMain({ indId, objId }); toast('该行已清空 DAK，状态回到「待确认」');
     return;
   }
+  const sameDak = r.dak === v;
+  const keepFac = sameDak ? { ra:r.ra, rk:r.rk } : { ra:1, rk:1 };
   /* 已修正行改选 √√√：清空该行修正记录（含弹窗已选对象/修正值），之后评分按新选 DAK 重新计算 */
   const fixKey = rowKey(indId, objId);
   const clearedFix = v === '√√√' && !!(S.evFix && S.evFix[fixKey]);
   if(clearedFix) delete S.evFix[fixKey];
-  /* 换档位时 Ra / Rk 回到基准值（1），避免上一档的系数带过来把评分算歪 */
-  const info = rowApplyDak(r, v, { ra:1, rk:1 });
+  /* 换档位时 Ra / Rk 回到基准值（1）；重选同档位时保留已有 Ra / Rk 并重新带出该 DAK 对应描述 */
+  const info = rowApplyDak(r, v, keepFac, { syncSummary:true });
   rowMarkManual(r);                              /* 未回填的行：选了 DAK 即视为手工录入，可直接提交 */
   renderMain({ indId, objId });
-  toast('DAK 已改为 ' + v + ' · 符合情况 ' + info.concl + ' · 评分 ' + info.scoreTxt + (info.fac ? '（' + info.fac + '）' : '') + (clearedFix ? '；已清空该行修正记录' : ''));
+  toast(sameDak
+    ? ('已重新选择 DAK ' + v + '，已重新带出对应描述')
+    : ('DAK 已改为 ' + v + ' · 符合情况 ' + info.concl + ' · 评分 ' + info.scoreTxt + (info.fac ? '（' + info.fac + '）' : '') + (clearedFix ? '；已清空该行修正记录' : '')));
 }
 function setRowFac(indId, objId, k, v){
   const r = getRow(indId, objId);
@@ -4508,14 +4749,14 @@ function evalRow(o, ind, L, opts){
       + '<div class="uname">' + esc(ind.name) + '</div>'
       + '<div class="uacts">'
       +   (L.tech ? '<button class="btn-guide" onclick="' + go + '">操作指引</button>' : '')
-      +   (r.status === 'manual' ? '<span class="handtag" title="该行未走五步引导，DAK 与记录由测评师在列表中直接维护">手工维护</span>' : '')
+      +   (r.status === 'manual' ? '<span class="handtag" title="该行未走操作指引，DAK 与记录由测评师在列表中直接维护">手工维护</span>' : '')
       + '</div>'
       + '</td>';
   } else {
     headCells += '<td class="objcell">'
       +   '<div class="objrow">'
       +     (L.tech ? '<button class="btn-guide" onclick="' + go + '">操作指引</button>' : '')
-      +     (r.status === 'manual' ? '<span class="handtag" title="该行未走五步引导，DAK 与记录由测评师在列表中直接维护">手工维护</span>' : '')
+      +     (r.status === 'manual' ? '<span class="handtag" title="该行未走操作指引，DAK 与记录由测评师在列表中直接维护">手工维护</span>' : '')
       +   '</div>'
       +   '<div class="objname">' + objNameHtml + '</div>'
       +   objMethodsHtml
@@ -4528,9 +4769,7 @@ function evalRow(o, ind, L, opts){
   const trCls = [grouped && opt.isLast ? 'obj-end' : '', grouped && (opt.unitIdx % 2 === 1) ? 'unit-alt' : ''].filter(Boolean).join(' ');
   return '<tr' + (trCls ? ' class="' + trCls + '"' : '') + '>'
     + headCells
-    + '<td><select class="dak-sel' + (hasDak ? '' : ' todo') + '" title="可直接在此选择 DAK：选中后自动计算评分、判定符合情况，无需先走操作指引" onchange="setRowDak(\'' + ind.id + '\',\'' + o.id + '\',this.value)">'
-    +   DAK_OPTS.map(v => '<option ' + ((r.dak || '待确认') === v ? 'selected' : '') + '>' + v + '</option>').join('')
-    + '</select></td>'
+    + '<td><button type="button" class="dak-sel dak-btn' + (hasDak ? '' : ' todo') + '" data-dak-row="' + rowKey(ind.id, o.id) + '" title="可直接在此选择 DAK：选中后自动计算评分、判定符合情况并带出对应描述" onclick="evOpenDakDd(this,\'' + ind.id + '\',\'' + o.id + '\',event)">' + esc(r.dak || '待确认') + '</button></td>'
     + '<td class="scell">' + scoreCellHtml(r, hasDak, facCb, fixRec) + '</td>'
     + '<td>' + (hasDak
         ? '<span class="concl-ro" title="符合情况由 DAK 自动判定，只能查看">' + conclBadge(r.concl)
@@ -4668,7 +4907,7 @@ function rtPick(sel){
   if(!r) return;
   host.className = 'rt-pick' + rtPickCls(v);
   if(name === 'DAK'){
-    const info = rowApplyDak(r, v, { ra:1, rk:1 });
+    const info = rowApplyDak(r, v, { ra:1, rk:1 }, { syncSummary:true });
     rowMarkManual(r);
     renderMain();
     toast('记录内 DAK 已改为 ' + v + ' · 符合情况 ' + info.concl + ' · 评分 ' + info.scoreTxt + (info.fac ? '（' + info.fac + '）' : ''));
@@ -4684,17 +4923,57 @@ function rtPick(sel){
     return;
   }
   const target = CONCL_DAK[v] || '√√√';                /* 换结论 → 落到该结论的代表档位 */
-  const info = rowApplyDak(r, target, { ra:1, rk:1 });
+  const info = rowApplyDak(r, target, { ra:1, rk:1 }, { syncSummary:true });
   rowMarkManual(r);
   renderMain();
   toast('记录内符合情况已改为 ' + v + ' · DAK ' + target + ' · 评分 ' + info.scoreTxt + (info.fac ? '（' + info.fac + '）' : ''));
 }
+/* 结果记录中相邻的图片参数之间默认用顿号「、」隔离 */
+function rtNormalizeImgSep(root){
+  if(!root || !root.querySelectorAll) return false;
+  const imgs = root.querySelectorAll('.rt-img');
+  let changed = false;
+  for(let i = 0; i < imgs.length; i++){
+    const chip = imgs[i];
+    const parent = chip.parentNode;
+    if(!parent) continue;
+    let cur = chip.previousSibling;
+    const blanks = [];
+    while(cur && cur.nodeType === 3 && /^[\s\u00a0\u200b]*$/.test(cur.nodeValue || '')){
+      blanks.push(cur);
+      cur = cur.previousSibling;
+    }
+    if(cur && cur.nodeType === 1 && cur.classList && cur.classList.contains('rt-img')){
+      blanks.forEach(n => { if(n.parentNode) n.parentNode.removeChild(n); });
+      parent.insertBefore(document.createTextNode('、'), chip);
+      changed = true;
+    }
+  }
+  return changed;
+}
+function rtNormalizeImgSepHtml(html){
+  const s = String(html || '');
+  if(s.indexOf('rt-img') < 0) return s;
+  const box = document.createElement('div');
+  box.innerHTML = s;
+  if(!rtNormalizeImgSep(box)) return s;
+  rtSelFix(box);
+  return box.innerHTML;
+}
 function rtEditor(indId, objId, r){
   const key = rowKey(indId, objId);
-  const html = r.html || (r.record
+  const rawHtml = r.html || (r.record
     ? String(r.record).split(/\n{2,}/).map(s => '<p>' + esc(s).replace(/\n/g, '<br>') + '</p>').join('')
     : '');
-  const empty = !String(html).replace(/<br\s*\/?>|&nbsp;|<p>\s*<\/p>|<div>\s*<\/div>/gi, '').trim();
+  const html = rtNormalizeImgSepHtml(rawHtml);
+  const sumTxt = String(r.dakSummary || '').trim();
+  const empty = !String(html).replace(/<br\s*\/?>|&nbsp;|<p>\s*<\/p>|<div>\s*<\/div>/gi, '').trim() && !sumTxt;
+  const sumHtml = sumTxt
+    ? '<div class="rte-dak-sum" contenteditable="false" title="根据所选 DAK 自动生成（只读展示）">'
+      + '<span class="rte-dak-sum-txt">' + esc(sumTxt) + '</span>'
+      + '<button type="button" class="rte-dak-sum-x" title="删除该 DAK 对应描述" onmousedown="event.stopPropagation();event.preventDefault()" onclick="rtDelDakSummary(this,event)">×</button>'
+      + '</div>'
+    : '';
   return '<div class="rte' + (empty ? ' idle' : '') + (r.edited ? ' edited' : '') + '" data-row="' + key + '">'
     + '<div class="rte-tb">' + rtToolbar()
     + '<button type="button" class="rte-add-tpl" title="将当前结果记录添加到个人模板" onmousedown="event.preventDefault()" onclick="rtAddPersonalTpl(this)">+个人模板</button>'
@@ -4702,7 +4981,23 @@ function rtEditor(indId, objId, r){
     + '<div class="rte-doc" contenteditable="true" spellcheck="false" data-ph="点击直接录入测评记录（符合情况 / DAK 可下拉）"'
     +   ' onfocus="rtFocus(this)" onblur="rtBlur(this)" oninput="rtSync(this)"'
     +   ' onkeydown="rtKey(event)">' + html + '</div>'
+    + sumHtml
     + '</div>';
+}
+function rtDelDakSummary(btn, ev){
+  if(ev){ ev.stopPropagation(); ev.preventDefault(); }
+  const box = btn && btn.closest ? btn.closest('.rte') : null;
+  if(!box) return;
+  const key = box.getAttribute('data-row');
+  const r = S.rows[key];
+  if(r) rowClearDakSummary(r);
+  const sumEl = box.querySelector('.rte-dak-sum');
+  if(sumEl) sumEl.remove();
+  const doc = box.querySelector('.rte-doc');
+  if(!box.classList.contains('expanded') && (!doc || !rtText(doc).trim())){
+    box.classList.add('idle');
+  }
+  toast('已删除该行 DAK 对应描述');
 }
 function rtAddPersonalTpl(btn){
   const box = rtDoc(btn);
@@ -4712,7 +5007,7 @@ function rtAddPersonalTpl(btn){
   const key = box.getAttribute('data-row');
   const r = S.rows[key];
   if(!r) return;
-  const body = String(r.record || '').trim();
+  const body = rowFullRecordText(r);
   if(!body){ toast('结果记录为空，请先填写后再添加个人模板', true); return; }
   const at = key.indexOf('@');
   const indId = at >= 0 ? key.slice(0, at) : key;
@@ -4750,7 +5045,7 @@ function rtCollapseAll(exceptBox){
     if(b === exceptBox) continue;
     b.classList.remove('expanded');
     const d = b.querySelector('.rte-doc');
-    if(d && !rtText(d).trim()) b.classList.add('idle');
+    if(d && !rtText(d).trim() && !b.querySelector('.rte-dak-sum')) b.classList.add('idle');
   }
 }
 function rtExpand(box){
@@ -4761,6 +5056,7 @@ function rtExpand(box){
 }
 /* 捕获阶段监听点击：点入某行结果记录富文本框即自适应展开全部内容；点到外部恢复原有固定高度 */
 document.addEventListener('mousedown', function(e){
+  if(e.target && e.target.closest && e.target.closest('.rte-dak-sum-x')) return;
   const box = (e.target && e.target.closest) ? e.target.closest('.rte') : null;
   if(box) rtExpand(box);
   else rtCollapseAll(null);
@@ -4769,7 +5065,7 @@ function rtFocus(doc){ const box = rtDoc(doc); if(box) rtExpand(box); }
 function rtBlur(doc){
   const box = rtDoc(doc);
   rtSync(doc);
-  if(box && !box.classList.contains('expanded') && !rtText(doc).trim()) box.classList.add('idle');
+  if(box && !box.classList.contains('expanded') && !rtText(doc).trim() && !box.querySelector('.rte-dak-sum')) box.classList.add('idle');
   rtAutoSave(box);                                /* 失焦即自动保存，不再需要操作列的「保存」 */
 }
 /* 失焦自动保存：把当前正文/参数落到行数据，清掉未保存标记 */
@@ -5030,7 +5326,7 @@ function evAiCheck(){
   objs.forEach(o => units.forEach(u => {
     const r = getRow(u.id, o.id);
     if(rowHasDak(r)) done++; else noDak++;
-    if(!String(r.record || '').trim()) noRec++;
+    if(!rowFullRecordText(r)) noRec++;
   }));
   openModal('<div class="mdl" onclick="if(event.target===this)closeModal()"><div class="mdl-box" style="width:480px">'
     + '<div class="mdl-h"><div class="t">AI 质检报告 · ' + esc(m.title) + '</div><div class="spacer"></div><button class="wz-x" onclick="closeModal()">×</button></div>'
@@ -5189,7 +5485,7 @@ function renderEval(){
     : '';
   $('#main').innerHTML = ''
     + '<div class="eval">'
-    + '<div class="demobar"><b>演示说明</b> 走【操作指引】五步回填，或直接在列表选 DAK、录入结果记录；记录内【符合情况】【DAK】为下拉，<b>移开光标自动保存</b>。<div class="x" onclick="this.parentNode.remove()">×</div></div>'
+    + '<div class="demobar"><b>演示说明</b> 走【操作指引】引导回填，或直接在列表选 DAK、录入结果记录；记录内【符合情况】【DAK】为下拉，<b>移开光标自动保存</b>。<div class="x" onclick="this.parentNode.remove()">×</div></div>'
     + '<div class="eval-top">'
     +   '<div class="selgrp">选择项目</div>'
     +   '<select class="sel"><option>（CXHT004304）隆昌市润景城市管理服务有限公司商用密码应用安全性评估</option><option>（CXHT004301）成都市政务云平台密评项目</option></select>'
@@ -5232,7 +5528,7 @@ function viewImg(src){
 function viewRecord(indId, objId){
   const r = getRow(indId, objId);
   openDoc('测评记录 · ' + objIdName(objId), '<div style="font-size:12px;color:#8C9CB3;margin-bottom:10px">' + esc(r.tplTitle || '') + ' · ' + esc(r.at) + '</div>'
-    + '<div class="rec" style="border:none;padding:0;font-size:12.5px">' + (r.html ? rtStatic(r.html) : esc(r.record)) + '</div>');
+    + '<div class="rec" style="border:none;padding:0;font-size:12.5px">' + rowFullRecordHtml(r, false) + '</div>');
 }
 function objIdName(id){ const o = findObj(id); return o ? o.name : id; }
 
@@ -5450,7 +5746,7 @@ function evGalBodyHtml(indId, objId){
         : '<div class="muted" style="text-align:center;padding:40px 0">'
           + (onlyCited
               ? '当前结果记录中暂无匹配的引用图<br><span style="font-size:12px">取消勾选「当前引用图」可查看本安全层面全部图库图片</span>'
-              : '暂无图库图片<br><span style="font-size:12px">请先走【操作指引】完成第 5 步「确认并回填」上传图片</span>')
+              : '暂无图库图片<br><span style="font-size:12px">请先走【操作指引】完成「确认并回填」上传图片</span>')
           + '</div>');
 }
 function evGalRefreshBody(){
@@ -5639,6 +5935,7 @@ function evSyncConfirm(){
   targets.forEach(tid => {
     const dst = getRow(st.indId, tid);
     dst.dak = src.dak;
+    dst.dakSummary = src.dakSummary || '';
     dst.score = src.score;
     dst.concl = src.concl;
     dst.ra = src.ra;
@@ -5693,12 +5990,8 @@ function openRowDetailDlg(indId, objId){
   const conclHtml = hasDak
     ? '<span class="concl-ro">' + conclBadge(r.concl) + (r.dak === '///' ? '<span class="ti">不计分</span>' : '') + '</span>'
     : '<span class="muted">待确认</span>';
-  let recHtml = '';
-  if(r.html && String(r.html).replace(/<br\s*\/?>|&nbsp;|<p>\s*<\/p>|<div>\s*<\/div>/gi, '').trim()){
-    recHtml = rtStatic(r.html).replace(/\/#([^#\n]+)#\//g, '<span class="ev-ph">/#$1#/</span>');
-  } else if(r.record && String(r.record).trim()){
-    recHtml = String(r.record).split(/\n+/).map(p => '<p>' + evPhHtml(p) + '</p>').join('');
-  } else {
+  let recHtml = rowFullRecordHtml(r, true);
+  if(!recHtml){
     recHtml = '<span class="muted">暂未录入结果记录</span>';
   }
   openFloat(
@@ -6250,6 +6543,7 @@ function evPasteImgConfirm(){
   chip.setAttribute('data-par', name);
   chip.setAttribute('title', '点击维护图片「' + name + '」（预览 / 改名 / 替换 / 删除）');
   chip.textContent = '▣ ' + name;
+  let afterSp = null;
   if(doc){
     const rg = st.range;
     let placed = false;
@@ -6257,21 +6551,28 @@ function evPasteImgConfirm(){
       if(rg && rg.startContainer && doc.contains(rg.startContainer)){
         rg.collapse(false);
         rg.insertNode(chip);
-        const sp = document.createTextNode('\u00a0');
-        if(chip.nextSibling) chip.parentNode.insertBefore(sp, chip.nextSibling);
-        else chip.parentNode.appendChild(sp);
+        afterSp = document.createTextNode('\u00a0');
+        if(chip.nextSibling) chip.parentNode.insertBefore(afterSp, chip.nextSibling);
+        else chip.parentNode.appendChild(afterSp);
         placed = true;
       }
     }catch(err){ placed = false; }
     if(!placed){
       let host = doc.querySelector('p:last-child');
       if(!host){
-        host = document.createElement('p');
-        doc.appendChild(host);
+        if(doc.childNodes.length && !(doc.lastChild.nodeType === 1 && /^(P|DIV)$/.test(doc.lastChild.tagName))){
+          host = doc;
+        } else {
+          host = document.createElement('p');
+          doc.appendChild(host);
+        }
       }
       if(host.textContent && !/\s$/.test(host.textContent)) host.appendChild(document.createTextNode(' '));
       host.appendChild(chip);
+      afterSp = document.createTextNode('\u00a0');
+      host.appendChild(afterSp);
     }
+    rtNormalizeImgSep(doc);
     const box = doc.closest('.rte');
     if(box){ box.classList.remove('idle'); rtExpand(box); }
     rtSync(doc);
@@ -6288,6 +6589,19 @@ function evPasteImgConfirm(){
   S.imgs['w2:' + name] = st.src;
   S.rtImgPaste = null;
   closeModal();
+  if(doc && afterSp && doc.contains(afterSp)){
+    try{
+      doc.focus();
+      const sel = window.getSelection ? window.getSelection() : null;
+      if(sel){
+        const nr = document.createRange();
+        nr.setStartAfter(afterSp);
+        nr.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(nr);
+      }
+    }catch(err){}
+  }
   if(S.floatKey === 'gallery' && document.getElementById('ev-gal-body')) evGalRefreshBody();
   toast('已将图片「' + name + '」保存到结果记录');
 }
@@ -7265,7 +7579,7 @@ function qPara(lid, tid, pi){ const t = qTarget(lid, tid); return t.paragraphs[p
 function qWalk(n, fn){ if(!n) return; fn(n); if(n.type === 'cond') (n.branches || []).forEach(b => qWalk(b.node, fn)); if(n.next) qWalk(n.next, fn); }
 function qCount(n){ let c = 0; qWalk(n, x => { if(x.type === 'desc') c++; }); return c; }
 function qConds(n){ let c = 0; qWalk(n, x => { if(x.type === 'cond') c++; }); return c; }
-function qMissing(n){ let c = 0; qWalk(n, x => { if(x.type === 'cond') (x.branches || []).forEach(b => { if(!b.node) c++; }); }); return c; }
+function qMissing(n){ let c = 0; qWalk(n, x => { if(x.type === 'cond') (x.branches || []).forEach(b => { if(!b.node && !b.jumpParaId) c++; }); }); return c; }
 function qDescs(n){ const a = []; qWalk(n, x => { if(x.type === 'desc') a.push(x); }); return a; }
 function qMod(id){ return QMODS.find(m => m.id === id); }
 function qKind(k){ return (k === 'yes' || k === 'y') ? 'y' : (k === 'no' || k === 'n') ? 'n' : 'o'; }
@@ -7282,6 +7596,8 @@ function qAllTargets(){ const a = []; QCFG.layers.forEach(l => l.targets.forEach
    条件选择内部仍可分多个「条件组」（沿用原 paragraphs 结构，条件树 / 思维导图不变）
    ===================================================================== */
 const QSTEP_NAME = ['条件选择','密钥管理','量化评估','图片上传','测评记录'];
+/* 隐藏「密钥管理(1)」「量化评估(2)」两个固定步骤，保留底层数据结构与判定逻辑；如需恢复改为 [0,1,2,3,4] */
+const QVISIBLE_STEPS = [0, 3, 4];
 const QSTEP_DESC = [
   '配置本指标的条件判断（条件树 / 思维导图）。作业端按条件逐层选择，命中描述段后带出参数、图位、结论与评分。',
   '配置密钥管理公共逻辑：商密证书有效期 × 密码模块安全等级 → 密钥管理结论 / RK 修正 / 追加动作。',
@@ -7368,11 +7684,7 @@ function qEnsureQuant(T){
 }
 function qRecDef(){
   return { paras:[
-    { title:'核查过程', content:'〔核查记录〕' },
-    { title:'证据与现场情况', content:'现场核查所见如 #现场照片# 所示，相关配置界面如 #配置截图# 所示，取证时间、取证人与取证方式已记录在案。' },
-    { title:'密码应用分析', content:'经访谈与配置核查确认，〔测评对象〕在本项的实现方式与所依据的标准条款要求一致，未发现使用不合规密码算法或密钥管理缺陷的情形。' },
-    { title:'判定结论', content:'依据〔依据条款〕，本项判定为〔符合情况〕，DAK 为〔DAK〕，得分〔得分〕。' },
-    { title:'综合结论', content:'综上所述，〔测评对象〕本项密码应用情况为：密码使用有效、算法合规、密钥管理符合要求，最终判定为〔符合情况〕。' }
+    { title:'核查过程', content:'〔核查记录〕' }
   ] };
 }
 function qImgScan(T){
@@ -7412,6 +7724,7 @@ function qEnsure(T){
   if(!Array.isArray(T.img.items)) T.img.items = [];
   if(!Array.isArray(T.img.skip)) T.img.skip = [];
   if(!T.rec || !Array.isArray(T.rec.paras) || !T.rec.paras.length) T.rec = qRecDef();
+  qSyncCheckParas(T);
   qImgSync(T, true);
   return T;
 }
@@ -7559,7 +7872,9 @@ function qEnsureAppTargets(layers){
 }
 function qEnsureAll(){ qEnsureDevTargets(QCFG.layers); qEnsureAppTargets(QCFG.layers); qEnsureMgmtLayers(QCFG.layers); QCFG.layers.forEach(l => (l.targets || []).forEach(qEnsure)); }
 function qStepCount(T){
-  return [T.paragraphs.length + ' 段', T.key.rows.length + ' 分支', qQuantLevelList(T).join('、'), T.img.items.length + ' 图位', T.rec.paras.length + ' 段'];
+  qSyncCheckParas(T);
+  const recVis = (T.rec && Array.isArray(T.rec.paras)) ? T.rec.paras.filter(p => !qIsHiddenRecPara(p)).length : 0;
+  return [T.paragraphs.length + ' 段', T.key.rows.length + ' 分支', qQuantLevelList(T).join('、'), T.img.items.length + ' 图位', recVis + ' 段'];
 }
 function qKeyHit(T, cert, mod){
   return (T.key.rows || []).find(r => r.cert === cert && r.mod === mod) || null;
@@ -8279,7 +8594,7 @@ function renderCfg2(){
   if(S.treeSel && S.treeSel.length) S.treeSel = [];   /* v17：重渲染后条件树 DOM 已变，框选作废 */
   if(S.cfgTab === 'target') qEnsureLayerTargets(qLayer(S.cfgLayer));
   const html = '<div class="qcfg">' + qHeadHtml()
-    + (S.cfgTab === 'target' ? '<div class="qlayers">' + qLayerTabs() + '</div>' + qTargetTabs() + qBodyHtml()
+    + (S.cfgTab === 'target' ? qBodyHtml()
       : (S.cfgTab === 'modules' ? qModsPage() : qParamsPage()))
     + '</div>';
   $('#main').innerHTML = html;
@@ -8287,6 +8602,10 @@ function renderCfg2(){
     qMindMount();                               /* 同步构建，保证随后的选中/编辑有索引 */
     setTimeout(() => { if($('#qstage')) qMindMount(); }, 0);   /* 布局完成后按真实宽度适配 */
   }
+}
+function qToggleCfgSide(){
+  S.cfgNavFold = !S.cfgNavFold;
+  renderCfg2();
 }
 function qSetTab(t){
   S.cfgTab = t;
@@ -8298,43 +8617,63 @@ function qSetTab(t){
   qSeaFocus(t === 'params' ? 'qpgp-sea' : t === 'modules' ? 'qpgm-sea' : null);
 }
 function qSetMode(m){ S.cfgMode = m; renderCfg2(); }
-function qSetLayer(id){ S.cfgLayer = id; S.cfgTid = qLayer(id).targets[0].id; S.cfgPi = 0; S.cfgSel = null; renderCfg2(); }
-function qSetTarget(tid){ S.cfgTid = tid; S.cfgPi = 0; S.cfgSel = null; renderCfg2(); }
+function qSetLayer(id){ S.cfgLayer = id; S.cfgTid = qLayer(id).targets[0].id; S.cfgPi = 0; S.cfgSel = null; S.imgQ = ''; renderCfg2(); }
+function qSetTarget(tid){ S.cfgTid = tid; S.cfgPi = 0; S.cfgSel = null; S.imgQ = ''; renderCfg2(); }
 function qSetPara(i){ S.cfgPi = i; S.cfgSel = null; renderCfg2(); }
 function qSel(id){ S.cfgSel = id; S.cfgRtab = 'edit'; renderCfg2(); }
 
-/* ---- 左栏 ----
-   v5：左栏简化为「指标列表」，隐藏「本指标 5 步」与「条件全览」两块（中栏已有 5 步步骤条 +
-   条件树 / 思维导图，信息重复且挤压指标列表；如需恢复把下面开关改 true 即可）。 */
-const QLEFT_STEPS = false;        /* 左栏「本指标 5 步」 */
-const QLEFT_OVERVIEW = false;     /* 左栏「条件全览」 */
+/* ---- 左侧可收缩导航栏：安全层面 + 安全指标 + 固定 3 个切换步骤 ---- */
 function qLeftHtml(L, T){
-  /* v8：指标列表已上移到「安全指标」行；左栏两块开关都关时整列不渲染，中栏占满 */
-  if(!QLEFT_STEPS && !QLEFT_OVERVIEW) return '';
-  const ov = !QLEFT_OVERVIEW ? '' : T.paragraphs.map((p, i) => {
-    const lines = [];
-    const walk = (n, d) => {
-      if(!n) return;
-      if(n.type === 'cond'){
-        lines.push('  '.repeat(d) + '<span class="c">◇ ' + esc(n.text) + '</span>');
-        (n.branches || []).forEach(b => {
-          const tag = '<span class="' + (qKind(b.kind) === 'n' ? 'm' : 'c') + '">' + esc(b.label) + '</span>';
-          if(!b.node) lines.push('  '.repeat(d + 1) + tag + ' <span class="m">遗漏</span>');
-          else { lines.push('  '.repeat(d + 1) + tag); walk(b.node, d + 2); }
-        });
-      } else if(n.type === 'desc') lines.push('  '.repeat(d) + '<span class="d">▤ ' + esc(n.title || '描述段') + '</span>');
-      else if(n.type === 'ref') lines.push('  '.repeat(d) + '<span class="r">⇄ ' + esc(qMod(n.moduleId) ? qMod(n.moduleId).name : '模块') + '</span>');
-    };
-    walk(p.tree, 0);
-    return '<div style="margin-bottom:8px"><div class="c">' + (i + 1) + ' ' + esc(p.name) + '</div>' + (lines.join('\n') || '<span class="m">（空段落）</span>') + '</div>';
-  }).join('');
   const sc = qStepCount(T), cur = qStep();
-  const steps = !QLEFT_STEPS ? '' : QSTEP_NAME.map((n, i) =>
-    '<div class="qovr ' + (i === cur ? 'on' : '') + '" onclick="qSetStep(' + i + ')">'
-    + '<span class="no">' + (i + 1) + '</span><span class="nm">' + n + '</span><span class="ct">' + sc[i] + '</span></div>').join('');
+  if(S.cfgNavFold){
+    const fsteps = QVISIBLE_STEPS.map((idx, pos) =>
+      '<button type="button" class="ql-fstep' + (idx === cur ? ' on' : '') + '" title="' + (pos + 1) + '. ' + QSTEP_NAME[idx] + '（' + sc[idx] + '）" onclick="qSetStep(' + idx + ')">' + (pos + 1) + '</button>'
+    ).join('');
+    return '<div class="ql fold">'
+      + '<button type="button" class="ql-exp" title="展开左侧导航（安全层面 / 安全指标 / 配置步骤）" onclick="qToggleCfgSide()">»</button>'
+      + '<div class="ql-fsep"></div>'
+      + '<div class="ql-fsteps">' + fsteps + '</div>'
+      + '<div class="ql-fctx" title="点击展开 · 当前：' + esc(L.name) + ' › ' + esc(T.name) + '" onclick="qToggleCfgSide()">' + esc(L.name) + '</div>'
+      + '</div>';
+  }
+  const layerItems = QCFG.layers.map(l => {
+    const st = qStat(l);
+    return '<div class="ql-item' + (l.id === S.cfgLayer ? ' on' : '') + '" title="' + esc(l.name) + '（条件 ' + st.conds + '）" onclick="qSetLayer(\'' + l.id + '\')">'
+      + '<span class="nm">' + esc(l.name) + '</span>'
+      + '<u>' + st.conds + '</u>'
+      + '<button type="button" class="qx" title="删除该安全层面" onclick="event.stopPropagation();qDelLayerAsk(\'' + l.id + '\')">×</button>'
+      + '</div>';
+  }).join('');
+  const curT = L.targets.find(t => t.id === S.cfgTid) || L.targets[0] || null;
+  const targetItems = L.targets.map(t => {
+    const n = t.paragraphs.length;
+    return '<div class="ql-item' + (curT && t.id === curT.id ? ' on' : '') + '" title="' + esc(t.name) + (t.clause ? ' · ' + esc(t.clause) : '') + '" onclick="qSetTarget(\'' + t.id + '\')">'
+      + '<span class="nm">' + esc(t.name) + '</span>'
+      + '<u class="' + (n ? '' : 'w') + '">' + (n ? n + ' 组' : '未配置') + '</u>'
+      + '<button type="button" class="qx" title="删除该安全指标" onclick="event.stopPropagation();qDelTargetAsk(\'' + t.id + '\')">×</button>'
+      + '</div>';
+  }).join('');
+  const stepItems = QVISIBLE_STEPS.map((idx, pos) =>
+    '<div class="ql-step' + (idx === cur ? ' on' : '') + '" onclick="qSetStep(' + idx + ')">'
+    + '<i>' + (pos + 1) + '</i><span class="nm">' + QSTEP_NAME[idx] + '</span><u>' + sc[idx] + '</u></div>'
+  ).join('');
   return '<div class="ql">'
-    + (QLEFT_STEPS ? '<div class="qblk"><div class="qblk-t">本指标 5 步 <span class="r">' + (qTargetStat(T).miss ? qTargetStat(T).miss + ' 处遗漏' : '无遗漏') + '</span></div>' + steps + '</div>' : '<div class="ql-fill"></div>')
-    + (QLEFT_OVERVIEW ? '<div class="qov-wrap"><div class="qblk-t">条件全览 <span class="r">' + T.paragraphs.length + ' 组</span></div><div class="qov">' + ov + '</div></div>' : '')
+    + '<div class="ql-hd"><span class="ql-ht">模板导航</span>'
+    + '<button type="button" class="ql-tog" title="收起左侧导航，扩大画布与维护区域" onclick="qToggleCfgSide()">« 收起</button></div>'
+    + '<div class="ql-sec ql-layers">'
+    +   '<div class="ql-sec-h">安全层面 <i>' + QCFG.layers.length + '</i>'
+    +     '<button type="button" class="ql-add" title="新增安全层面" onclick="qAddDlg(\'layer\')">＋ 层面</button></div>'
+    +   '<div class="ql-list">' + layerItems + '</div>'
+    + '</div>'
+    + '<div class="ql-sec ql-targets">'
+    +   '<div class="ql-sec-h">安全指标 <i>' + L.targets.length + '</i>'
+    +     '<button type="button" class="ql-add" title="在「' + esc(L.name) + '」下新增安全指标" onclick="qAddDlg(\'target\')">＋ 指标</button></div>'
+    +   '<div class="ql-list">' + targetItems + '</div>'
+    + '</div>'
+    + '<div class="ql-sec ql-steps">'
+    +   '<div class="ql-sec-h">配置步骤 <i>' + QVISIBLE_STEPS.length + '</i></div>'
+    +   stepItems
+    + '</div>'
     + '</div>';
 }
 /* ---- 中栏 ---- */
@@ -8343,7 +8682,7 @@ function qBodyHtml(){
   const P = T.paragraphs[S.cfgPi] || null;
   const mind = S.cfgMode === 'mind' && qStep() === 0;
   const left = qLeftHtml(L, T);
-  return '<div class="qbody' + (mind ? ' mind' : '') + (left ? '' : ' nol') + '">' + left
+  return '<div class="qbody' + (mind ? ' mind' : '') + (S.cfgNavFold ? ' navfold' : '') + (left ? '' : ' nol') + '">' + left
     + '<div class="qmid">' + (P || qStep() > 0 ? qMidHtml(T, P) : '<div class="qscroll">' + qEmptyTarget(T) + '</div>') + '</div>'
     + '<div class="qr' + (mind ? ' mind' + (S.mindRail ? ' on' : '') : '') + '" id="qrail">' + qRightHtml() + '</div>'
     + '</div>';
@@ -8354,19 +8693,26 @@ function qEmptyTarget(T){
     + '<div class="qselbox">该指标还没有段落。密评记录按段落拼合，建议按「核查 → 密钥管理 → DAK 判定」拆段。<br><br>'
     + '<button class="qbtn p" onclick="qAddPara()">＋ 新增段落</button></div>';
 }
-/* ---- 中栏：5 步步骤条 + 当前步骤的配置面板 ---- */
-function qStep(){ return Math.max(0, Math.min(4, S.cfgStep || 0)); }
-function qSetStep(i){ S.cfgStep = i; S.cfgSel = null; renderCfg2(); }
+/* ---- 中栏：步骤条 + 当前步骤的配置面板 ---- */
+function qStep(){
+  const st = Math.max(0, Math.min(4, S.cfgStep || 0));
+  return QVISIBLE_STEPS.indexOf(st) >= 0 ? st : QVISIBLE_STEPS[0];
+}
+function qSetStep(i){
+  S.cfgStep = QVISIBLE_STEPS.indexOf(i) >= 0 ? i : QVISIBLE_STEPS[0];
+  S.cfgSel = null;
+  renderCfg2();
+}
 function qCurT(){ return qTarget(S.cfgLayer, S.cfgTid); }
 function qStepBar(T){
   const sc = qStepCount(T), cur = qStep();
-  return '<div class="qsteps">' + QSTEP_NAME.map((n, i) =>
-    (i ? '<span class="qsln"></span>' : '')
-    + '<div class="qstep ' + (i === cur ? 'on' : '') + '" onclick="qSetStep(' + i + ')">'
-    + '<i>' + (i + 1) + '</i>' + n + '<u>' + sc[i] + '</u></div>').join('') + '</div>';
+  return '<div class="qsteps">' + QVISIBLE_STEPS.map((idx, pos) =>
+    (pos ? '<span class="qsln"></span>' : '')
+    + '<div class="qstep ' + (idx === cur ? 'on' : '') + '" onclick="qSetStep(' + idx + ')">'
+    + '<i>' + (pos + 1) + '</i>' + QSTEP_NAME[idx] + '<u>' + sc[idx] + '</u></div>').join('') + '</div>';
 }
 function qMidHtml(T, P){
-  const bar = qStepBar(T), st = qStep();
+  const st = qStep();
   if(st === 0){
     const chips = T.paragraphs.map((p, i) => qParaChip(T, p, i)).join('')
       + '<span class="qchip add" onclick="qAddPara()" title="新增一个段落；新增后可立即改名，按住段落可左右拖动排序">＋ 添加段落</span>'
@@ -8381,10 +8727,10 @@ function qMidHtml(T, P){
       + '</div>'
       + '<div class="qmuted">指标「' + esc(T.name) + '」共 ' + T.paragraphs.length + ' 个段落 · 条件 ' + s.conds + ' · 出口 ' + s.descs + '</div>';
     const treeArea = '<div class="qtree" id="qtreeEl" onmousedown="qTreeDown(event)" oncontextmenu="qTreeCtx(event)" ondragover="qDragOver(event)" ondragleave="qDragLeave(event)" ondrop="qDropBg(event)">' + (S.cfgMode === 'mind' ? qMindWrap(P) : qTreeHtml(P.tree)) + '</div>';
-    return bar + '<div class="qchips">' + chips + '</div>' + '<div class="qscroll">' + head + treeArea + '</div>' + qLibBar();
+    return '<div class="qchips">' + chips + '</div>' + '<div class="qscroll">' + head + treeArea + '</div>' + qLibBar();
   }
   const body = st === 1 ? qKeyHtml(T) : st === 2 ? qQuantHtml(T) : st === 3 ? qImgHtml(T) : qRecHtml(T);
-  return bar + '<div class="qscroll">' + body + '</div>';
+  return '<div class="qscroll">' + body + '</div>';
 }
 /* ---- ② 密钥管理 ---- */
 function qCellSel(handler, opts, val){
@@ -8543,9 +8889,15 @@ document.addEventListener('click', e => {
 }, true);
 
 /* ---- ④ 图片上传 ---- */
-function qImgHtml(T){
-  const items = T.img.items;
-  const rows = items.length ? items.map((it, i) => '<div class="qrow">'
+function qImgRowsHtml(T, kw){
+  const items = T.img.items || [];
+  if(!items.length){
+    return '<div class="qselbox">还没有图位。图位来自「条件选择」描述段正文里的 #图位名#，可点「从正文同步」自动生成，也可直接新增。</div>';
+  }
+  const q = String(kw == null ? (S.imgQ || '') : kw);
+  const hits = items.map((it, i) => ({ it, i })).filter(x => qSeaHit(x.it.name, q));
+  if(!hits.length) return qSeaEmpty('图片位', q.trim(), 'qImgSea');
+  return hits.map(({ it, i }) => '<div class="qrow">'
     + '<div class="qthumb">图位</div>'
     + '<div class="qib">'
     + '<input class="nm" value="' + esc(it.name) + '" onchange="qImgSet(' + i + ',\'name\',this.value)">'
@@ -8554,13 +8906,41 @@ function qImgHtml(T){
     + qCellSel('qImgSet(' + i + ',\'scope\',this.value)', ['对象级','产品级'], it.scope)
     + qCellSel('qImgSet(' + i + ',\'need\',this.value)', ['必传','选传'], it.need)
     + '<span style="font-size:9.5px;color:var(--qsub);background:#F2F5FA;border-radius:4px;padding:2px 6px">' + esc(it.mode) + '</span></div>'
-    + '<button class="qop del" title="删除该图位" onclick="qImgDel(' + i + ')">×</button></div>').join('')
-    : '<div class="qselbox">还没有图位。图位来自「条件选择」描述段正文里的 #图位名#，可点「从正文同步」自动生成，也可直接新增。</div>';
-  return '<div class="qsec"><div class="qsec-h"><div class="t">证据图片位</div>'
-    + '<div class="s"><button class="qbtn" onclick="qImgSyncBtn()">⇄ 从正文同步</button>'
+    + '<button class="qop del" title="删除该图位" onclick="qImgDel(' + i + ')">×</button></div>').join('');
+}
+function qImgCntText(T, kw){
+  const items = T.img.items || [];
+  const q = String(kw == null ? (S.imgQ || '') : kw).trim();
+  if(!q) return '';
+  const n = items.filter(it => qSeaHit(it.name, q)).length;
+  return '匹配 ' + n + ' / ' + items.length;
+}
+function qImgSea(v){
+  S.imgQ = String(v == null ? '' : v);
+  const T = qCurT();
+  const list = document.getElementById('qimg-rows');
+  if(list) list.innerHTML = qImgRowsHtml(T, S.imgQ);
+  const cnt = document.getElementById('qimg-cnt');
+  if(cnt){
+    const txt = qImgCntText(T, S.imgQ);
+    cnt.textContent = txt;
+    cnt.style.display = txt ? 'inline-block' : 'none';
+  }
+  const inp = document.getElementById('qimg-sea');
+  const box = inp && inp.closest ? inp.closest('.qsea') : null;
+  if(box) box.classList.toggle('on', !!S.imgQ.trim());
+}
+function qImgHtml(T){
+  const kw = String(S.imgQ || '');
+  const cntTxt = qImgCntText(T, kw);
+  const rows = qImgRowsHtml(T, kw);
+  return '<div class="qsec"><div class="qsec-h"><div class="t">证据图片位'
+    + '<span id="qimg-cnt" style="display:' + (cntTxt ? 'inline-block' : 'none') + ';margin-left:8px;font-size:11px;font-weight:500;color:var(--qb);background:var(--qbs);border:1px solid #D6E4FB;border-radius:10px;padding:0 7px;line-height:18px">' + esc(cntTxt) + '</span></div>'
+    + '<div class="s">' + qSeaBox('qimg-sea', kw, '按图片名称模糊查询…', 'qImgSea')
+    + '<button class="qbtn" onclick="qImgSyncBtn()">⇄ 从正文同步</button>'
     + '<button class="qbtn" onclick="qImgAdd()">＋ 新增图位</button></div></div>'
     + '<div class="sub">图位由记录正文中的 <b>#图位名#</b> 自动推导。命名规则决定同名是否共享：<b>对象级</b> = 测评对象名 + 图位名（跨机房不串图），<b>产品级</b> = 密码产品名 + 图位名（跨机房共享）。</div>'
-    + '<div class="qrows">' + rows + '</div>'
+    + '<div class="qrows" id="qimg-rows">' + rows + '</div>'
     + '<div class="qrule"><b>规则</b> 同一图位名在多个指标 / 多个出口中出现时，作业端上传一次即全同步；如需独立取证，可在作业端「解除关联」生成独立副本。</div></div>';
 }
 function qRenameToken(T, a, b){
@@ -8582,7 +8962,9 @@ function qImgAdd(){
   const T = qCurT();
   let i = T.img.items.length + 1;
   while(T.img.items.some(x => x.name === '新图位 ' + i)) i++;
-  T.img.items.push({ name:'新图位 ' + i, desc:'', scope:'对象级', need:'选传', mode:'对象名 + 图位名' });
+  const name = '新图位 ' + i;
+  T.img.items.push({ name, desc:'', scope:'对象级', need:'选传', mode:'对象名 + 图位名' });
+  if(S.imgQ && !qSeaHit(name, S.imgQ)) S.imgQ = '';
   renderCfg2();
 }
 function qImgDel(i){
@@ -8597,6 +8979,16 @@ function qImgSyncBtn(){ qImgSync(qCurT()); renderCfg2(); }
 
 /* ---- ⑤ 测评记录 ---- */
 const QREC_SYS_PARS = ['核查记录','依据条款','符合情况','DAK','得分','密钥管理结论','RK 修正','系统等级'];
+/* 配置端【测评记录】中隐藏的固定段落标题；如需恢复清空该数组即可 */
+const QREC_HIDDEN_TITLES = ['判定结论'];
+/* 兼容旧版内置默认模板段落：测评记录改为按「条件选择」段落一一对应，自动清理未手工新增的旧默认占位段 */
+const QREC_LEGACY_DEF_TITLES = ['证据与现场情况', '密码应用分析', '判定结论', '综合结论'];
+function qIsHiddenRecPara(p){
+  return !!(p && !p._syncedCheck && QREC_HIDDEN_TITLES.indexOf(String(p.title || '').trim()) >= 0);
+}
+function qIsLegacyDefRecPara(p){
+  return !!(p && !p._syncedCheck && !p._userAdded && QREC_LEGACY_DEF_TITLES.indexOf(String(p.title || '').trim()) >= 0);
+}
 function qCollectCondDescs(T){
   const out = [];
   (T.paragraphs || []).forEach((P, pi) => {
@@ -8626,6 +9018,32 @@ function qCollectCondDescs(T){
   });
   return out;
 }
+function qCondParaTitle(P, pi){
+  const raw = (typeof qParaLabel === 'function') ? qParaLabel(P && P.name) : String((P && P.name) || '').replace(/^\s*\d+\s*/, '').trim();
+  return raw || ('段落 ' + (pi + 1));
+}
+function qBuildCondParaText(T, pi){
+  const groups = qCollectCondDescs(T);
+  const g = groups[pi];
+  if(!g) return '〔核查记录〕';
+  const lines = [];
+  if(g.items.length){
+    g.items.forEach(it => {
+      const head = (it.title ? it.title : '描述') + (it.trail.length ? '（路径：' + it.trail.join(' › ') + '）' : '');
+      lines.push(head + '：' + (it.content || '（空）'));
+    });
+  } else {
+    lines.push('（该条件选择段落暂未配置描述段）');
+  }
+  return lines.join('\n');
+}
+function qBuildParaCheckText(T, p){
+  if(p && p._condPid){
+    const pi = (T.paragraphs || []).findIndex(x => x && x.id === p._condPid);
+    if(pi >= 0) return qBuildCondParaText(T, pi);
+  }
+  return qBuildCheckText(T);
+}
 function qBuildCheckText(T){
   const groups = qCollectCondDescs(T);
   if(!groups.length) return '〔核查记录〕';
@@ -8646,29 +9064,81 @@ function qBuildCheckText(T){
 function qIsCheckPara(p){
   const t = String((p && p.title) || '').trim();
   const c = String((p && p.content) || '').trim();
-  return t === '核查过程' || c === '〔核查记录〕' || (p && p._syncedCheck);
+  return t === '核查过程' || c === '〔核查记录〕' || !!(p && p._syncedCheck);
 }
 function qSyncCheckParas(T){
-  const txt = qBuildCheckText(T);
-  (T.rec && T.rec.paras || []).forEach(p => {
-    if(!qIsCheckPara(p)) return;
-    const raw = String(p.content || '').trim();
-    if(!p._manual || !raw || raw === '〔核查记录〕'){
-      if(p.content !== txt) p._richHtml = '';
-      p.content = txt;
-      p._syncedCheck = true;
+  if(!T || !T.rec || !Array.isArray(T.rec.paras)) return;
+  const conds = T.paragraphs || [];
+  conds.forEach((P, idx) => { if(P && !P.id) P.id = (T.id || 'P') + '-P' + (idx + 1); });
+  const validPids = new Set(conds.map(P => P.id));
+  if(!Array.isArray(T.rec.skipPids)) T.rec.skipPids = [];
+  T.rec.skipPids = T.rec.skipPids.filter(pid => validPids.has(pid));
+  const skipSet = new Set(T.rec.skipPids);
+
+  const rawParas = T.rec.paras;
+  const oldParas = rawParas.filter(p => !qIsLegacyDefRecPara(p));
+  const hadLegacyDef = oldParas.length !== rawParas.length;
+  const syncedByPid = Object.create(null);
+  let hasLegacy = hadLegacyDef;
+  let insertAt = -1;
+  oldParas.forEach((p, idx) => {
+    if(p && p._syncedCheck && p._condPid){
+      if(insertAt < 0) insertAt = idx;
+      if(validPids.has(p._condPid) && !skipSet.has(p._condPid)) syncedByPid[p._condPid] = p;
+    } else if(qIsCheckPara(p)){
+      if(insertAt < 0) insertAt = idx;
+      hasLegacy = true;
     }
   });
+
+  const activeConds = conds.map((P, pi) => ({ P, pi })).filter(x => !skipSet.has(x.P.id));
+  const orderSig = activeConds.map(x => x.P.id).join(',');
+  const orderChanged = hasLegacy || (T.rec._condOrder !== orderSig);
+
+  const syncedList = activeConds.map(({ P, pi }) => {
+    const title = qCondParaTitle(P, pi);
+    const txt = qBuildCondParaText(T, pi);
+    const exist = syncedByPid[P.id];
+    if(exist){
+      if(!exist._manualTitle) exist.title = title;
+      const raw = String(exist.content || '').trim();
+      if(!exist._manual || !raw || raw === '〔核查记录〕'){
+        if(exist.content !== txt) exist._richHtml = '';
+        exist.content = txt;
+      }
+      exist._syncedCheck = true;
+      exist._condPid = P.id;
+      exist._condPi = pi;
+      return exist;
+    }
+    return { title, content:txt, _syncedCheck:true, _condPid:P.id, _condPi:pi };
+  });
+
+  if(orderChanged){
+    const others = oldParas.filter(p => !(p && ((p._syncedCheck && p._condPid) || qIsCheckPara(p))));
+    const pos = insertAt >= 0 ? Math.min(insertAt, others.length) : 0;
+    T.rec.paras = others.slice(0, pos).concat(syncedList, others.slice(pos));
+    T.rec._condOrder = orderSig;
+  } else {
+    T.rec.paras = oldParas.filter(p => !(p && p._syncedCheck && p._condPid && (!validPids.has(p._condPid) || skipSet.has(p._condPid))));
+  }
 }
 function qRecSyncCheck(i){
   const T = qCurT(), p = (T.rec && T.rec.paras || [])[i];
   if(!p) return;
-  p.content = qBuildCheckText(T);
+  if(p._condPid){
+    const pi = (T.paragraphs || []).findIndex(x => x && x.id === p._condPid);
+    if(pi >= 0){
+      p.title = qCondParaTitle(T.paragraphs[pi], pi);
+      p._manualTitle = false;
+    }
+  }
+  p.content = qBuildParaCheckText(T, p);
   p._richHtml = '';
   p._manual = false;
   p._syncedCheck = true;
   renderCfg2();
-  toast('已按「条件选择」段落顺序同步全部含参描述');
+  toast('已按「条件选择」对应段落同步含参描述');
 }
 function qRenderPreviewDocHtml(text){
   const src = String(text || '');
@@ -8706,6 +9176,7 @@ function qRecRteToolbar(){
   ).join('')
   + '<span class="sp"></span>'
   + '<button type="button" class="qins" title="在光标处插入文本参数 〔参数名〕" onmousedown="event.preventDefault()" onclick="qRecInsertChip(this,\'par\')">＋文本参数</button>'
+  + '<button type="button" class="qins sel" title="在光标处插入下拉参数 〔参数名〕" onmousedown="event.preventDefault()" onclick="qRecInsertChip(this,\'sel\')">＋下拉参数</button>'
   + '<button type="button" class="qins img" title="在光标处插入图片参数 #图位名#" onmousedown="event.preventDefault()" onclick="qRecInsertChip(this,\'img\')">＋图片参数</button>';
 }
 function qRecChipHtml(tok, name, pickVal){
@@ -8724,6 +9195,10 @@ function qRecChipHtml(tok, name, pickVal){
       + '<select class="rt-sel" onchange="qRecPickChange(this)" onclick="event.stopPropagation()" onmousedown="event.stopPropagation()" onkeydown="event.stopPropagation()">'
       + opts.map(o => '<option' + (o === cur ? ' selected=""' : '') + '>' + esc(o) + '</option>').join('')
       + '</select></span>';
+  }
+  const lib = (tok === 'par' && typeof qLib === 'function') ? qLib(n) : null;
+  if(tok === 'sel' || (lib && lib.type === 'select')){
+    return '<span class="rt-selp" contenteditable="false" data-tok="sel" data-par="' + esc(n) + '" title="下拉参数 〔' + esc(n) + '〕（点击可编辑名称或删除）" onclick="qRecEditChip(this,event)">〔' + esc(n) + '〕▾</span>';
   }
   return '<span class="rt-par" contenteditable="false" data-tok="par" data-par="' + esc(n) + '" title="文本参数 〔' + esc(n) + '〕（点击可编辑名称或删除）" onclick="qRecEditChip(this,event)">〔' + esc(n) + '〕</span>';
 }
@@ -8795,6 +9270,10 @@ function qModChipHtml(tok, name){
   if(tok === 'lg'){
     return '<span class="rt-log" contenteditable="false" data-tok="lg" data-par="' + esc(n) + '" title="逻辑参数 〈' + esc(n) + '〉（点击可编辑名称或删除）" onclick="qRecEditChip(this,event)">〈' + esc(n) + '〉</span>';
   }
+  const lib = (tok === 'par' && typeof qLib === 'function') ? qLib(n) : null;
+  if(tok === 'sel' || (lib && lib.type === 'select')){
+    return '<span class="rt-selp" contenteditable="false" data-tok="sel" data-par="' + esc(n) + '" title="下拉参数 〔' + esc(n) + '〕（点击可编辑名称或删除）" onclick="qRecEditChip(this,event)">〔' + esc(n) + '〕▾</span>';
+  }
   return '<span class="rt-par" contenteditable="false" data-tok="par" data-par="' + esc(n) + '" title="文本参数 〔' + esc(n) + '〕（点击可编辑名称或删除）" onclick="qRecEditChip(this,event)">〔' + esc(n) + '〕</span>';
 }
 function qModRichHtml(text){
@@ -8823,13 +9302,39 @@ function qModRichHtml(text){
 function qModPsHtml(content){
   const pars = qParams(content || '');
   return pars.length ? pars.map(x =>
-    '<span class="' + (x.type === 'image' ? 'img' : x.type === 'logic' ? 'lg' : '') + '">'
-    + (x.type === 'image' ? '▣ ' : '') + esc(x.name) + '</span>'
-  ).join('') : '<span style="background:#F2F5FA;color:var(--qsub)">暂无参数标签（可点击工具栏 ＋文本参数 / ＋图片参数 插入）</span>';
+    '<span class="' + (x.type === 'image' ? 'img' : x.type === 'logic' ? 'lg' : x.type === 'select' ? 'sel' : '') + '">'
+    + (x.type === 'image' ? '▣ ' : '') + esc(x.name) + (x.type === 'select' ? ' ▾' : '') + '</span>'
+  ).join('') : '<span style="background:#F2F5FA;color:var(--qsub)">暂无参数标签（可点击工具栏 ＋文本参数 / ＋下拉参数 / ＋图片参数 插入）</span>';
 }
 function qRecRteSync(doc, silent){
   const box = doc && doc.closest ? doc.closest('.qrte') : null;
   if(!box) return;
+  if(box.getAttribute('data-mod-desc-rte') === '1'){
+    rtSelFix(doc);
+    const txt = qRecSerialize(doc);
+    const selId = box.getAttribute('data-mod-sel') || '';
+    const ed = S.modEdit;
+    const f = ed && ed.tree ? qModFind(ed.tree, selId) : null;
+    const dNode = f && f.node && f.node.type === 'desc' ? f.node : null;
+    if(dNode){
+      qModDescField(dNode, 'content', txt);
+      const psWrap = box.parentNode && box.parentNode.querySelector('.qi-ps');
+      if(psWrap) psWrap.innerHTML = qModDescParamsHtml(dNode);
+      const dx = document.querySelector('#qmod-alt-wrap .qdn.sel .dx');
+      if(dx) dx.innerHTML = qMark(txt);
+      const dp = document.querySelector('#qmod-alt-wrap .qdn.sel .dp');
+      if(dp) dp.innerHTML = qModDescParamsHtml(dNode);
+      if(ed && ed.mode === 'mind'){
+        clearTimeout(S._modDescMind);
+        S._modDescMind = setTimeout(() => { if(S.modEdit && S.modEdit.mode === 'mind' && $('#qmod-mind-stage')) qModMindMount(); }, 220);
+      }
+    }
+    qChipGc();
+    const tip = box.querySelector('.tip');
+    if(tip) tip.textContent = silent ? '已写回' : '编辑中';
+    if(!silent) box.classList.add('dirty');
+    return;
+  }
   if(box.getAttribute('data-mod-rte') === '1'){
     rtSelFix(doc);
     const txt = qRecSerialize(doc);
@@ -8860,7 +9365,7 @@ function qRecRteSync(doc, silent){
   p._richHtml = doc.innerHTML;
   if(qIsCheckPara(p)){
     const t = txt.trim();
-    p._manual = (t !== '' && t !== '〔核查记录〕' && t !== qBuildCheckText(T).trim());
+    p._manual = (t !== '' && t !== '〔核查记录〕' && t !== qBuildParaCheckText(T, p).trim());
   }
   qRecRefreshTags(box, txt);
   const tip = box.querySelector('.tip');
@@ -8901,7 +9406,7 @@ function qChipFuzzyHits(kw, tok){
   const k = String(kw || '').trim().toLowerCase();
   const toks = k.split(/\s+/).filter(Boolean);
   const subseq = (s, q) => { let i = 0; for(const ch of q){ i = s.indexOf(ch, i); if(i < 0) return false; i++; } return true; };
-  const prefer = tok === 'img' ? 'image' : tok === 'lg' ? 'logic' : 'text';
+  const prefer = tok === 'img' ? 'image' : tok === 'lg' ? 'logic' : tok === 'sel' ? 'select' : 'text';
   const hits = [];
   QLIB.forEach(p => {
     const s = String(p.name || '').toLowerCase();
@@ -8959,10 +9464,12 @@ function qRecEditChip(el, ev, isNew){
   if(!box || !doc) return;
   const tok = el.getAttribute('data-tok') || 'par';
   const oldName = el.getAttribute('data-par') || '';
-  const fmtDisp = (nm, t) => t === 'img' ? ('▣ ' + nm) : t === 'lg' ? ('〈' + nm + '〉') : ('〔' + nm + '〕');
+  const fmtDisp = (nm, t) => t === 'img' ? ('▣ ' + nm) : t === 'lg' ? ('〈' + nm + '〉') : t === 'sel' ? ('〔' + nm + '〕▾') : ('〔' + nm + '〕');
+  const tokLabel = t => t === 'img' ? '图片参数' : t === 'sel' ? '下拉参数' : t === 'lg' ? '逻辑参数' : '文本参数';
+  const tokAddLabel = t => t === 'img' ? '图片位' : t === 'sel' ? '下拉参数' : '文本参数';
   el.setAttribute('data-editing', '1');
   el.innerHTML = '<input class="rt-pin" value="' + (isNew ? '' : esc(oldName)) + '" placeholder="'
-    + (isNew ? ((tok === 'img' ? '新图片位' : '新参数') + '·可搜索参数库') : (tok === 'img' ? '输入图位名' : '输入参数名')) + '">'
+    + (isNew ? ((tok === 'img' ? '新图片位' : tok === 'sel' ? '新下拉参数' : '新参数') + '·可搜索参数库') : (tok === 'img' ? '输入图位名' : tok === 'sel' ? '输入下拉参数名' : '输入参数名')) + '">'
     + '<button type="button" class="rt-pdel" title="删除此参数">×</button>';
   const inp = el.querySelector('input');
   const delBtn = el.querySelector('.rt-pdel');
@@ -8985,7 +9492,7 @@ function qRecEditChip(el, ev, isNew){
     ac.querySelectorAll('.rt-ac-it').forEach((it, i) => it.classList.toggle('on', i === acIdx));
   };
   const renderAc = () => {
-    const kw = String(inp.value || '').trim().replace(/[〔〕#〈〉]/g, '');
+    const kw = String(inp.value || '').trim().replace(/[〔〕#〈〉▾]/g, '');
     acHits = qChipFuzzyHits(kw, tok);
     acIdx = acHits.length ? 0 : -1;
     const exact = QLIB.some(p => p.name === kw);
@@ -8997,7 +9504,7 @@ function qRecEditChip(el, ev, isNew){
       html += '<div class="rt-ac-empty">参数库中未找到匹配参数</div>';
     }
     if(kw && !exact){
-      html += '<div class="rt-ac-add">＋ 手动添加' + (tok === 'img' ? '图片位' : '文本参数') + '「' + esc(kw) + '」</div>';
+      html += '<div class="rt-ac-add">＋ 手动添加' + tokAddLabel(tok) + '「' + esc(kw) + '」</div>';
     }
     ac.innerHTML = html;
     if(!ac.parentNode) document.body.appendChild(ac);
@@ -9016,13 +9523,13 @@ function qRecEditChip(el, ev, isNew){
     if(!el.getAttribute('data-editing')) return;
     el.removeAttribute('data-editing');
     closeAc();
-    const isDescRte = box.getAttribute('data-desc-rte') === '1';
-    const nv = String(inp.value || '').trim().replace(/[〔〕#〈〉]/g, '');
+    const isDescRte = box.getAttribute('data-desc-rte') === '1' || box.getAttribute('data-mod-desc-rte') === '1';
+    const nv = String(inp.value || '').trim().replace(/[〔〕#〈〉▾]/g, '');
     if(remove || (ok && !nv)){
       el.remove();
       qRecRteSync(doc, true);
       const gc = isDescRte ? qChipGc([oldName]) : [];
-      toast('已移除' + (tok === 'img' ? '图片参数' : '参数') + '「' + oldName + '」'
+      toast('已移除' + tokLabel(tok) + '「' + oldName + '」'
         + (gc.length ? '；参数库已同步删除未被引用的参数「' + gc.join('、') + '」' : ''));
       return;
     }
@@ -9032,9 +9539,9 @@ function qRecEditChip(el, ev, isNew){
     if(ok){
       const lib = picked || qLib(finalName);
       if(lib){
-        finalTok = lib.type === 'image' ? 'img' : lib.type === 'logic' ? 'lg' : 'par';
+        finalTok = lib.type === 'image' ? 'img' : lib.type === 'logic' ? 'lg' : lib.type === 'select' ? 'sel' : 'par';
       } else {
-        const libType = tok === 'img' ? 'image' : 'text';
+        const libType = tok === 'img' ? 'image' : tok === 'sel' ? 'select' : 'text';
         let n = 1;
         while(QLIB.some(x => x.libId === 'NP' + n)) n++;
         QLIB.push({ libId:'NP' + n, name:finalName, type:libType, options:'', def:'' });
@@ -9045,16 +9552,16 @@ function qRecEditChip(el, ev, isNew){
     }
     el.setAttribute('data-tok', finalTok);
     el.setAttribute('data-par', finalName);
-    el.className = finalTok === 'img' ? 'rt-img' : finalTok === 'lg' ? 'rt-log' : 'rt-par';
+    el.className = finalTok === 'img' ? 'rt-img' : finalTok === 'lg' ? 'rt-log' : finalTok === 'sel' ? 'rt-selp' : 'rt-par';
     el.textContent = fmtDisp(finalName, finalTok);
-    el.title = (finalTok === 'img' ? '图片参数 #' + finalName + '#' : finalTok === 'lg' ? '逻辑参数 〈' + finalName + '〉' : '文本参数 〔' + finalName + '〕') + '（点击可编辑名称或删除）';
+    el.title = (finalTok === 'img' ? '图片参数 #' + finalName + '#' : finalTok === 'lg' ? '逻辑参数 〈' + finalName + '〉' : finalTok === 'sel' ? '下拉参数 〔' + finalName + '〕' : '文本参数 〔' + finalName + '〕') + '（点击可编辑名称或删除）';
     if(ok && (finalName !== oldName || finalTok !== tok || added)){
       qRecRteSync(doc, true);
       const gc = (isDescRte && finalName !== oldName) ? qChipGc([oldName]) : [];
       const gcMsg = gc.length ? '；参数库已同步删除未被引用的参数「' + gc.join('、') + '」' : '';
-      if(added) toast('已手动添加' + (finalTok === 'img' ? '图片位' : '文本参数') + '「' + finalName + '」并同步加入参数库');
+      if(added) toast('已手动添加' + tokAddLabel(finalTok) + '「' + finalName + '」并同步加入参数库');
       else if(picked) toast('已选用参数库' + qParTypeName(picked.type) + '「' + finalName + '」' + gcMsg);
-      else toast((finalTok === 'img' ? '图片参数' : '文本参数') + '已更新为「' + finalName + '」' + gcMsg);
+      else toast(tokLabel(finalTok) + '已更新为「' + finalName + '」' + gcMsg);
     }
   };
   delBtn.addEventListener('mousedown', e => { e.preventDefault(); e.stopPropagation(); done(false, true); });
@@ -9091,7 +9598,7 @@ function qRecInsertChip(btn, tok){
   const box = btn && btn.closest ? btn.closest('.qrte') : null;
   const doc = box && box.querySelector('.rte-doc');
   if(!doc) return;
-  const defName = tok === 'img' ? '新图片位' : '新参数';
+  const defName = tok === 'img' ? '新图片位' : tok === 'sel' ? '新下拉参数' : '新参数';
   const isMod = box.getAttribute('data-mod-rte') === '1';
   const wrap = document.createElement('span');
   wrap.innerHTML = isMod ? qModChipHtml(tok, defName) : qRecChipHtml(tok, defName);
@@ -9099,6 +9606,12 @@ function qRecInsertChip(btn, tok){
   const sel = window.getSelection ? window.getSelection() : null;
   if(sel && sel.rangeCount && doc.contains(sel.anchorNode)){
     const rg = sel.getRangeAt(0);
+    const hostChip = (rg.startContainer.nodeType === 1 ? rg.startContainer : rg.startContainer.parentNode);
+    const outerChip = hostChip && hostChip.closest ? hostChip.closest('[data-tok]') : null;
+    if(outerChip && doc.contains(outerChip)){
+      rg.setStartAfter(outerChip);
+      rg.collapse(true);
+    }
     rg.deleteContents();
     rg.insertNode(chip);
     rg.setStartAfter(chip);
@@ -9114,14 +9627,15 @@ function qRecInsertChip(btn, tok){
 function qRecHtml(T){
   qSyncCheckParas(T);
   const ps = T.rec.paras;
-  const cards = ps.map((p, i) => {
+  const vis = ps.map((p, i) => ({ p, i })).filter(x => !qIsHiddenRecPara(x.p));
+  const cards = vis.map(({ p, i }, visIdx) => {
     const pars = qParams(p.content);
     const isCheck = qIsCheckPara(p);
     const rich = p._richHtml || qRecRichHtml(p.content);
     return '<div class="qrec" ondragover="qRecOver(event,' + i + ')" ondragleave="qRecLeave(event)" ondrop="qRecDrop(event,' + i + ')">'
-      + '<div class="qrec-h"><span class="hdl" draggable="true" title="按住拖动调整顺序" ondragstart="qRecDrag(event,' + i + ')" ondragend="var c=this.closest(\'.qrec\');if(c)c.classList.remove(\'dragging\')">⠿</span><b>' + (i + 1) + '</b>'
+      + '<div class="qrec-h"><span class="hdl" draggable="true" title="按住拖动调整顺序" ondragstart="qRecDrag(event,' + i + ')" ondragend="var c=this.closest(\'.qrec\');if(c)c.classList.remove(\'dragging\')">⠿</span><b>' + (visIdx + 1) + '</b>'
       + '<input value="' + esc(p.title) + '" onchange="qRecSet(' + i + ',\'title\',this.value)">'
-      + (isCheck ? '<button class="qrec-syncbtn" title="重新按条件选择段落顺序填充全部含参描述" onclick="qRecSyncCheck(' + i + ')">↻ 同步条件选择</button>' : '')
+      + (isCheck ? '<button class="qrec-syncbtn" title="重新同步「条件选择」对应段落的含参描述" onclick="qRecSyncCheck(' + i + ')">↻ 同步条件选择</button>' : '')
       + '<button class="qop" title="上移" onclick="qRecMove(' + i + ',-1)">↑</button>'
       + '<button class="qop" title="下移" onclick="qRecMove(' + i + ',1)">↓</button>'
       + '<button class="qop del" title="删除段落" onclick="qRecDel(' + i + ')">×</button></div>'
@@ -9133,8 +9647,8 @@ function qRecHtml(T){
         : '<span style="background:#F2F5FA;color:var(--qsub)">未使用参数</span>') + '</div></div>';
   }).join('');
   return '<div class="qsec"><div class="qsec-h"><div class="t">测评记录段落</div>'
-    + '<div class="s"><button class="qbtn p" onclick="qRecPreview()">记录预览</button><button class="qbtn" onclick="qRecAdd()">＋ 新增段落</button></div></div>'
-    + '<div class="sub">支持富文本排版及参数就地编辑：点击橙色 <b>文本参数</b>、蓝色 <b>图片参数</b> 芯片可直接修改或删除，工具栏支持一键插入新参数；<b>核查过程</b> 自动按「条件选择」段落顺序填充全部含参描述。</div>'
+    + '<div class="s"><button class="qbtn" onclick="qRecAdd()">＋ 新增段落</button></div></div>'
+    + '<div class="sub">支持富文本排版及参数就地编辑：点击橙色 <b>文本参数</b>、绿色 <b>下拉参数</b>、蓝色 <b>图片参数</b> 芯片可直接修改或删除，工具栏支持一键插入新参数；「条件选择」中维护的各段落会自动按对应段落分段同步展示。</div>'
     + '<div class="qrecs" id="qrecs">' + cards + '</div>'
     + '<div class="qrule"><b>可用系统参数</b> 〔核查记录〕= 按「条件选择」段落顺序汇总的含参描述正文；〔依据条款〕= 本指标条款；〔符合情况〕〔DAK〕〔得分〕= 量化评估结果；〔密钥管理结论〕〔RK 修正〕〔系统等级〕= 密钥管理结果。</div></div>';
 }
@@ -9182,16 +9696,38 @@ function qCopyRecPreview(){
 function qRecSet(i, k, v){
   const T = qCurT(), p = T.rec.paras[i]; if(!p) return;
   p[k] = v;
+  if(k === 'title' && p._syncedCheck && p._condPid){
+    const pi = (T.paragraphs || []).findIndex(x => x && x.id === p._condPid);
+    if(pi >= 0) p._manualTitle = (String(v || '').trim() !== qCondParaTitle(T.paragraphs[pi], pi));
+  }
   if(k === 'content' && qIsCheckPara(p)){
     const t = String(v || '').trim();
-    p._manual = (t !== '' && t !== '〔核查记录〕' && t !== qBuildCheckText(T).trim());
+    p._manual = (t !== '' && t !== '〔核查记录〕' && t !== qBuildParaCheckText(T, p).trim());
   }
   renderCfg2();
 }
-function qRecAdd(){ const T = qCurT(); T.rec.paras.push({ title:'新段落 ' + (T.rec.paras.length + 1), content:'' }); renderCfg2(); }
-function qRecDel(i){ const T = qCurT(); if(T.rec.paras.length <= 1){ toast('至少保留 1 段记录', true); return; } T.rec.paras.splice(i, 1); renderCfg2(); }
+function qRecAdd(){
+  const T = qCurT();
+  const visCnt = T.rec.paras.filter(p => !qIsHiddenRecPara(p)).length;
+  T.rec.paras.push({ title:'新段落 ' + (visCnt + 1), content:'', _userAdded:true });
+  renderCfg2();
+}
+function qRecDel(i){
+  const T = qCurT();
+  if(T.rec.paras.filter(p => !qIsHiddenRecPara(p)).length <= 1){ toast('至少保留 1 段记录', true); return; }
+  const removed = T.rec.paras.splice(i, 1)[0];
+  if(removed && removed._syncedCheck && removed._condPid){
+    if(!Array.isArray(T.rec.skipPids)) T.rec.skipPids = [];
+    if(T.rec.skipPids.indexOf(removed._condPid) < 0) T.rec.skipPids.push(removed._condPid);
+    const skipSet = new Set(T.rec.skipPids);
+    T.rec._condOrder = (T.paragraphs || []).filter(x => x && x.id && !skipSet.has(x.id)).map(x => x.id).join(',');
+  }
+  renderCfg2();
+}
 function qRecMove(i, d){
-  const ps = qCurT().rec.paras, j = i + d;
+  const ps = qCurT().rec.paras;
+  let j = i + d;
+  while(j >= 0 && j < ps.length && qIsHiddenRecPara(ps[j])) j += d;
   if(j < 0 || j >= ps.length) return;
   const t = ps[i]; ps[i] = ps[j]; ps[j] = t;
   renderCfg2();
@@ -9351,7 +9887,7 @@ function qMindShadowTree(node, refId){
     const id = refId + '~' + (++c.n);
     if(n.type === 'cond'){
       return { type:'cond', text:n.text, _id:id, _mv:refId,
-        branches:(n.branches || []).map(b => ({ label:b.label, kind:b.kind, _bid:refId + '~b' + (++c.n), node:clone(b.node) })) };
+        branches:(n.branches || []).map(b => ({ label:b.label, kind:b.kind, jumpParaId:b.jumpParaId || '', _bid:refId + '~b' + (++c.n), node:clone(b.node) })) };
     }
     if(n.type === 'ref') return { type:'ref', moduleId:n.moduleId, title:n.title, _id:id, _mv:refId };
     const d = { type:'desc', title:n.title, content:n.content, concl:n.concl, score:n.score, dak:n.dak, _id:id, _mv:refId };
@@ -9402,15 +9938,24 @@ function qTreeHtml(n){
       + '</div>';
   }
   /* cond */
+  const curT = qCurT(), curP = curT && curT.paragraphs ? curT.paragraphs[S.cfgPi] : null;
   const branches = (n.branches || []).map(b => {
     const k = qKind(b.kind);
-    return '<div class="qbr"><span class="qbl ' + k + (S.cfgSel === b._bid ? ' sel' : '') + '" onclick="qRenameBranch(\'' + b._bid + '\')">' + esc(b.label || '分支') + '</span>'
+    const jInfo = qJumpInfo(curT, b.jumpParaId);
+    const jValid = !!(jInfo && curP && jInfo.idx > S.cfgPi);
+    return '<div class="qbr"><span class="qbl ' + k + (S.cfgSel === b._bid ? ' sel' : '') + '" title="单击选中分支编辑属性（可关联跳转段落）；双击重命名" onclick="event.stopPropagation();qSel(\'' + b._bid + '\')" ondblclick="event.stopPropagation();qRenameBranch(\'' + b._bid + '\')">' + esc(b.label || '分支') + '</span>'
+      + qBranchJumpSelHtml(b._bid, b, curT, curP, true)
       + '<button class="qop" style="margin-left:4px" title="删除分支" onclick="qDelBranch(\'' + b._bid + '\')">×</button>'
       + (b.node ? qTreeHtml(b.node)
-        : '<div class="qmiss" ondragover="qDragOver(event)" ondragleave="qDragLeave(event)" ondrop="qDropEv(event,\'' + b._bid + '\')"><span>未配置出口</span><button onclick="qSetNode(\'' + b._bid + '\',\'cond\')">＋ 子条件</button>'
-          + '<button onclick="qSetNode(\'' + b._bid + '\',\'desc\')">＋ 描述段</button>'
-          + '<button class="empty" onclick="qSetNode(\'' + b._bid + '\',\'empty\')">＋ 空描述段</button>'
-          + '<button class="mod" onclick="event.stopPropagation();qPickMod(\'' + b._bid + '\')">＋ 引用模块</button></div>')
+        : (jValid
+          ? '<div class="qmiss jmp" ondragover="qDragOver(event)" ondragleave="qDragLeave(event)" ondrop="qDropEv(event,\'' + b._bid + '\')"><span>↪ 已关联跳转：' + esc(jInfo.full) + '</span>'
+            + '<button onclick="qSetNode(\'' + b._bid + '\',\'cond\')">＋ 子条件</button>'
+            + '<button onclick="qSetNode(\'' + b._bid + '\',\'desc\')">＋ 描述段</button>'
+            + '<button class="mod" onclick="event.stopPropagation();qPickMod(\'' + b._bid + '\')">＋ 引用模块</button></div>'
+          : '<div class="qmiss" ondragover="qDragOver(event)" ondragleave="qDragLeave(event)" ondrop="qDropEv(event,\'' + b._bid + '\')"><span>未配置出口</span><button onclick="qSetNode(\'' + b._bid + '\',\'cond\')">＋ 子条件</button>'
+            + '<button onclick="qSetNode(\'' + b._bid + '\',\'desc\')">＋ 描述段</button>'
+            + '<button class="empty" onclick="qSetNode(\'' + b._bid + '\',\'empty\')">＋ 空描述段</button>'
+            + '<button class="mod" onclick="event.stopPropagation();qPickMod(\'' + b._bid + '\')">＋ 引用模块</button></div>'))
       + '</div>';
   }).join('');
   return '<div class="qcond"><div class="qcn ' + (S.cfgSel === n._id ? 'sel' : '') + '" data-nid="' + n._id + '" onclick="qSel(\'' + n._id + '\')" ondragover="qDragOver(event)" ondragleave="qDragLeave(event)" ondrop="qDropEv(event,\'' + n._id + '\')">'
@@ -9728,8 +10273,8 @@ function qRightHtml(){
     return '<div class="qrhead">' + QSTEP_NAME[st] + '<span class="qrx" title="回到条件选择" onclick="qSetStep(0)">×</span></div><div class="qrbody">'
       + '<div class="qhint">' + QSTEP_DESC[st] + '</div>'
       + '<div class="qblk-t" style="margin-top:12px">切换步骤</div>'
-      + QSTEP_NAME.map((n, i) => '<div class="qovr' + (i === st ? ' on' : '') + '" onclick="qSetStep(' + i + ')">'
-        + '<span class="no">' + (i + 1) + '</span><span class="nm">' + n + '</span><span class="ct">' + sc[i] + '</span></div>').join('')
+      + QVISIBLE_STEPS.map((idx, pos) => '<div class="qovr' + (idx === st ? ' on' : '') + '" onclick="qSetStep(' + idx + ')">'
+        + '<span class="no">' + (pos + 1) + '</span><span class="nm">' + QSTEP_NAME[idx] + '</span><span class="ct">' + sc[idx] + '</span></div>').join('')
       + '</div>';
   }
   const head = '✎ 编辑属性' + (S.cfgMode === 'mind' ? '<span class="qrx" title="收起面板" onclick="qMindRail(false)">×</span>' : '');
@@ -9747,28 +10292,49 @@ function qEditBody(){
         + '<div class="qhint">思维导图里右键根节点可「加子条件 / 加描述段」；双击可直接重命名。</div>';
     } else if(!r && mm){
       const bid = mm.branch ? mm.branch._bid : '';
-      body = '<div class="qblk-t">编辑 · 空位分支</div>'
+      const curT = qCurT(), curP = curT && curT.paragraphs ? curT.paragraphs[S.cfgPi] : null;
+      const jInfo = mm.branch ? qJumpInfo(curT, mm.branch.jumpParaId) : null;
+      const jValid = !!(jInfo && jInfo.idx > S.cfgPi);
+      body = '<div class="qblk-t">编辑 · ' + (jValid ? '跳转分支' : '空位分支') + '</div>'
         + '<label class="qlabel">分支名称</label><input class="qinp" value="' + esc(mm.branch ? mm.branch.label : '') + '" onchange="qSetBranchLabel(\'' + bid + '\',this.value);qMindMount()">'
-        + '<div class="qhint">该分支还没有内容，作业端会提示<b>遗漏</b>。右键或点下面按钮生成：</div>'
+        + (bid ? qBranchJumpSelHtml(bid, mm.branch, curT, curP, false) : '')
+        + '<div class="qhint">' + (jValid
+          ? '作业端选中此分支后将自动跳至 <b>' + esc(jInfo.full) + '</b> 并跳过中间段落；下方也可继续追加本段节点：'
+          : '该分支还没有内容，作业端会提示<b>遗漏</b>。可上方直接关联后续段落跳转，或点下面按钮生成：') + '</div>'
         + '<button class="qbtn" style="width:100%;margin-top:6px" onclick="qMindAct(\'child\')">＋ 子条件</button>'
         + '<button class="qbtn" style="width:100%;margin-top:4px" onclick="qMindAct(\'desc\')">＋ 描述段</button>'
         + '<button class="qbtn" style="width:100%;margin-top:4px" onclick="qSetNode(\'' + bid + '\',\'empty\')">＋ 空描述段</button>';
     } else if(!r) body = '<div class="qselbox">在条件树 / 思维导图里点任意节点，这里显示可编辑属性。<br><br>组件库 / 参数库 / 模块库已移到<b>编辑区下方</b>，支持点击插入或直接拖到节点上。</div>';
     else if(r.branchObj){
+      const jInfo = qJumpInfo(r.target, r.branchObj.jumpParaId);
+      const curPi = (r.target && r.target.paragraphs) ? r.target.paragraphs.indexOf(r.para) : -1;
+      const jValid = !!(jInfo && jInfo.idx > curPi);
       body = '<div class="qblk-t">编辑 · 分支</div>'
         + '<label class="qlabel">分支名称</label><input class="qinp" value="' + esc(r.branchObj.label) + '" oninput="qSetBranchLabel(\'' + S.cfgSel + '\',this.value)" onchange="if(S.cfgMode!==\'mind\')renderCfg2()">'
         + '<label class="qlabel">分支语义</label><select class="qinp" onchange="qSetBranchKind(\'' + S.cfgSel + '\',this.value)">'
         + ['y:是 / 采用','n:否 / 未采用','o:其他'].map(o => '<option value="' + o.split(':')[0] + '" ' + (qKind(r.branchObj.kind) === o.split(':')[0] ? 'selected' : '') + '>' + o.slice(2) + '</option>').join('') + '</select>'
-        + '<div class="qhint">该分支当前' + (r.branchObj.node ? '已有节点' : '<b>为空（作业端会提示遗漏）</b>') + '。</div>';
+        + qBranchJumpSelHtml(S.cfgSel, r.branchObj, r.target, r.para, false)
+        + '<div class="qhint">'
+        + (jValid
+          ? '作业端「操作指引 → 条件选择」选中此分支后将自动跳至 <b>' + esc(jInfo.full) + '</b>，直接跳过中间段落。'
+          : ('该分支当前' + (r.branchObj.node ? '已有节点' : '<b>为空（作业端会提示遗漏）</b>') + '；关联后续段落后可在作业端实现按分支跳段。'))
+        + '</div>';
     } else if(r.n.type === 'cond'){
+      const jTargets = qJumpTargets(r.target, r.para);
       body = '<div class="qblk-t">编辑 · 条件判断</div>'
         + '<label class="qlabel">判断标题</label><input class="qinp" value="' + esc(r.n.text) + '" oninput="qSetText(\'' + S.cfgSel + '\',this.value)" onchange="if(S.cfgMode!==\'mind\')renderCfg2()">'
-        + '<label class="qlabel">分支（' + r.n.branches.length + '）</label>'
-        + r.n.branches.map(b => '<div class="qprow"><input class="qinp" value="' + esc(b.label) + '" oninput="qSetBranchLabel(\'' + b._bid + '\',this.value)" onchange="if(S.cfgMode!==\'mind\')renderCfg2()"><button class="qop del" onclick="qDelBranch(\'' + b._bid + '\')">×</button></div>').join('')
-        + '<button class="qbtn" style="width:100%;margin-top:6px" onclick="qAddBranch(\'' + S.cfgSel + '\')">＋ 新增分支</button>';
+        + '<label class="qlabel">分支（' + r.n.branches.length + '）' + (jTargets.length ? ' · 可按分支关联后续段落' : '') + '</label>'
+        + r.n.branches.map(b => '<div style="margin-bottom:6px"><div class="qprow"><input class="qinp" value="' + esc(b.label) + '" oninput="qSetBranchLabel(\'' + b._bid + '\',this.value)" onchange="if(S.cfgMode!==\'mind\')renderCfg2()"><button class="qop del" onclick="qDelBranch(\'' + b._bid + '\')">×</button></div>'
+          + (jTargets.length ? '<select class="qinp" style="margin-top:3px;font-size:11px;color:' + (b.jumpParaId && jTargets.some(x => x.id === b.jumpParaId) ? '#5B3D96;background:#FAF8FF;border-color:#C9B6F2;font-weight:600' : '#64748B') + '" onchange="qSetBranchJump(\'' + b._bid + '\',this.value)">'
+            + '<option value="">↪ 不跳转（顺序下一段）</option>'
+            + jTargets.map(x => '<option value="' + esc(x.id) + '"' + (b.jumpParaId === x.id ? ' selected' : '') + '>↪ 跳至 ' + esc(x.label) + '</option>').join('')
+            + '</select>' : '')
+          + '</div>').join('')
+        + '<button class="qbtn" style="width:100%;margin-top:4px" onclick="qAddBranch(\'' + S.cfgSel + '\')">＋ 新增分支</button>';
     } else if(r.n.type === 'desc' && r.n.empty){
       body = '<div class="qblk-t">编辑 · 空描述段</div>'
         + '<label class="qlabel">标题</label><input class="qinp" value="' + esc(r.n.title || '空描述段') + '" oninput="qSetDesc(\'' + S.cfgSel + '\',\'title\',this.value)" onchange="if(S.cfgMode!==\'mind\')renderCfg2()">'
+        + (r.branch && r.branch._bid ? qBranchJumpSelHtml(r.branch._bid, r.branch, r.target, r.para, false) : '')
         + '<div class="qhint">该出口<b>无描述正文</b>，用于没有描述段的条件出口。作业端「操作指引 → 条件选择」识别到空描述段后会<b>自动跳过该条件选择</b>。</div>'
         + (r.n.next ? '<div class="qhint">已挂接后续节点，命中后将继续展示后续描述段内容。</div>'
           : '<button class="qbtn" style="width:100%;margin-top:6px" onclick="qAddNextCond(\'' + S.cfgSel + '\')">＋ 后续条件分支</button>')
@@ -9782,6 +10348,7 @@ function qEditBody(){
         + '<div class="rte-doc" contenteditable="true" spellcheck="false" oninput="qRecRteSync(this,false)" onblur="qDescRteBlur(this)">' + (qRecRichHtml(r.n.content) || '<p><br></p>') + '</div>'
         + '</div>'
         + '<div class="qhint" id="qdesc-ps">参数已自动推导 ' + (r.n.params || []).length + ' 项' + ((r.n.params || []).length ? '：' + (r.n.params || []).map(p => p.name).join('、') : '') + '</div>'
+        + (r.branch && r.branch._bid ? '<div class="qblk-t" style="margin-top:10px">所属分支「' + esc(r.branch.label || '分支') + '」跳段关联</div>' + qBranchJumpSelHtml(r.branch._bid, r.branch, r.target, r.para, false) : '')
         + (r.n.next ? '<div class="qhint">已挂接后续条件 / 描述段，命中该分支时按顺序展示各描述段含参内容。</div>'
           : '<div class="qblk-t" style="margin-top:10px">后续追加</div>'
             + '<button class="qbtn" style="width:100%;margin-top:4px" onclick="qAddNextCond(\'' + S.cfgSel + '\')">＋ 后续条件分支</button>'
@@ -9959,12 +10526,36 @@ function qLibFold(f){
 function qWgBody(){
   const items = [
     ['cond','条件判断','◇','递归节点'],['desc','描述段','▤','记录正文 + 参数'],
-    ['empty','空描述段','◌','无正文出口 · 自动跳过'],
-    ['ref','模块引用','⇄','选模块后复用'],['img','图片位','#','插入 #图片位#'],['par','参数','〔〕','插入 〔参数〕']
+    ['empty','空描述段','◌','无正文出口 · 自动跳过']
   ];
   return items.map(i => '<div class="qwg" draggable="true" ondragstart="qDragStart(event,\'' + i[0] + '\')" onclick="qInsert(\'' + i[0] + '\')"><span class="w">' + i[1] + '</span><i>' + i[3] + '</i></div>').join('')
-    + '<div class="qhint"><b>拖</b>到节点上，或先选中节点再点：<b>空位</b> → 生成该节点；<b>条件</b> → 新增分支；<b>描述段</b> → 后续追加条件分支 / 描述段 / 空描述段，或插入占位符。<b>空描述段</b>作为无正文出口，作业端条件选择识别后自动跳过。</div>'
+    + '<div class="qhint"><b>拖</b>到节点上，或先选中节点再点：<b>空位</b> → 生成该节点；<b>条件</b> → 新增分支；<b>描述段</b> → 后续追加条件分支 / 描述段 / 空描述段。<b>空描述段</b>作为无正文出口，作业端条件选择识别后自动跳过。</div>'
     + '<div class="qhint">条件树空白处按住拖拽可<b>框选一段条件</b>，右键选「存为模块」即抽成公共模块，供其它段落拖动引用；思维导图里框选分支后右键同理。</div>';
+}
+function qRecordParUse(name){
+  if(!name) return;
+  if(!S.parUseHits) S.parUseHits = {};
+  S.parUseHits[name] = (S.parUseHits[name] || 0) + 1;
+}
+function qFreqParamsBar(hits, used, cat, kw){
+  const pool = cat === 'all' ? hits : hits.filter(p => qParCat(p) === cat);
+  const score = p => (used[p.name] || 0) + ((S.parUseHits && S.parUseHits[p.name]) || 0);
+  const freq = pool.filter(p => score(p) >= 2).sort((a, b) => {
+    const d = score(b) - score(a);
+    return d !== 0 ? d : ((used[b.name] || 0) - (used[a.name] || 0));
+  }).slice(0, 6);
+  if(!freq.length) return '';
+  const tags = freq.map(p => {
+    const k = qParCat(p);
+    const tk = k === 'image' ? '#' : k === 'logic' ? '〈' : '〔';
+    const cnt = score(p);
+    return '<span class="qpf-tag t-' + k + '" draggable="true"'
+      + ' ondragstart="qDragStart(event,\'par\',\'' + esc(p.name) + '\',\'' + p.type + '\')"'
+      + ' onclick="qInsertPar(\'' + esc(p.name) + '\',\'' + p.type + '\')"'
+      + ' title="常用' + esc(qParTypeName(p.type)) + ' · 使用 ' + cnt + ' 次（点击插入或拖入描述段）">'
+      + '<span class="tk">' + tk + '</span>' + qHl(p.name, kw) + '<em>' + cnt + '</em></span>';
+  }).join('');
+  return '<div class="qpfreq"><span class="qpfreq-lb">常用参数：</span>' + tags + '</div>';
 }
 function qLibBody(){
   const used = {};
@@ -9978,7 +10569,7 @@ function qLibBody(){
   const catBar = '<div class="qpcats">' + QPAR_CATS.map(c => {
     const n = c[0] === 'all' ? hits.length : hits.filter(p => qParCat(p) === c[0]).length;
     return '<button type="button" class="qpc' + (cat === c[0] ? ' on' : '') + '" onclick="qSetLibCat(\'' + c[0] + '\')">' + c[1] + '<em>' + n + '</em></button>';
-  }).join('') + '</div>';
+  }).join('') + qFreqParamsBar(hits, used, cat, kw) + '</div>';
   const card = p => {
     const k = qParCat(p);
     const tk = k === 'image' ? '#' : k === 'logic' ? '〈' : '〔';
@@ -10080,6 +10671,7 @@ function qDropApply(id, d){
         qHistBefore();
         r.branchObj.node = QD(d.type === 'image' ? '描述 · 图片留证' : '核查记录',
           '核查结果如 ' + tok + ' 所示。', { concl:'符合', score:1, dak:'√√√' });
+        qRecordParUse(d.name);
         renderCfg2(); toast('已在空位新建描述段并插入 ' + tok);
         return;
       }
@@ -10088,6 +10680,7 @@ function qDropApply(id, d){
     qHistBefore();
     desc.content = (desc.content || '') + tok;
     desc.params = qParams(desc.content);
+    qRecordParUse(d.name);
     renderCfg2();
     toast('已把 ' + tok + ' 插入「' + (desc.title || '描述段') + '」');
     return;
@@ -10967,6 +11560,63 @@ function qSetParaName(v){ qHistSoft(); const T = qTarget(S.cfgLayer, S.cfgTid); 
 function qSetText(id, v){ const r = QN[id]; if(!r || !r.n) return; qHistSoft(); r.n.text = v; qMindSoft(); }
 function qSetBranchLabel(bid, v){ const r = QN[bid]; if(!r || !r.branchObj) return; qHistSoft(); r.branchObj.label = v; qMindSoft(); }
 function qSetBranchKind(bid, v){ const r = QN[bid]; if(!r || !r.branchObj) return; qHistBefore(); r.branchObj.kind = v; renderCfg2(); }
+/* ---- 分支关联后续段落（条件树 & 思维导图共用） ---- */
+function qJumpTargets(T, para){
+  if(!T || !Array.isArray(T.paragraphs)) return [];
+  const curPi = para ? T.paragraphs.findIndex(p => p === para || (p && para && p.id && p.id === para.id)) : -1;
+  const out = [];
+  T.paragraphs.forEach((p, idx) => {
+    if(curPi >= 0 && idx <= curPi) return;
+    out.push({ idx, id:p.id, label:'第 ' + (idx + 1) + ' 段 · ' + qCondParaTitle(p, idx) });
+  });
+  return out;
+}
+function qJumpInfo(T, jumpParaId){
+  if(!T || !jumpParaId || !Array.isArray(T.paragraphs)) return null;
+  const idx = T.paragraphs.findIndex(p => p && p.id === jumpParaId);
+  if(idx < 0) return null;
+  const name = qCondParaTitle(T.paragraphs[idx], idx);
+  return { idx, id:jumpParaId, name, short:'第' + (idx + 1) + '段', full:'第 ' + (idx + 1) + ' 段 · ' + name };
+}
+function qBranchJumpSelHtml(bid, b, T, para, inline){
+  const list = qJumpTargets(T, para);
+  const cur = (b && b.jumpParaId) || '';
+  const valid = list.some(x => x.id === cur);
+  if(inline){
+    if(!list.length) return '';
+    return '<select class="qbr-jmp' + (valid ? ' on' : '') + '" title="关联后续段落：作业端选中此分支后自动跳至目标段落并跳过中间段落" onclick="event.stopPropagation()" onchange="event.stopPropagation();qSetBranchJump(\'' + bid + '\',this.value)">'
+      + '<option value="">↪ 关联段落…</option>'
+      + list.map(x => '<option value="' + esc(x.id) + '"' + (cur === x.id ? ' selected' : '') + '>↪ 跳至 ' + esc(x.label) + '</option>').join('')
+      + '</select>';
+  }
+  if(!list.length){
+    const msg = (T && T.paragraphs && T.paragraphs.length <= 1)
+      ? '当前指标仅 1 个段落，点击上方「＋ 添加段落」新增后续段落后即可配置分支跳转。'
+      : '当前已是最后一个段落，无后续段落可关联跳转。';
+    return '<label class="qlabel">关联后续段落</label><div class="qhint" style="margin-top:2px">' + msg + '</div>';
+  }
+  return '<label class="qlabel">关联后续段落（选中后自动跳转）</label>'
+    + '<select class="qinp" onchange="qSetBranchJump(\'' + bid + '\',this.value)">'
+    + '<option value="">不跳转（按顺序进入下一段）</option>'
+    + list.map(x => '<option value="' + esc(x.id) + '"' + (cur === x.id ? ' selected' : '') + '>跳至 ' + esc(x.label) + '</option>').join('')
+    + '</select>';
+}
+function qSetBranchJump(bid, paraId){
+  const r = QN[bid];
+  if(!r || !r.branchObj) return;
+  qHistBefore();
+  r.branchObj.jumpParaId = paraId || '';
+  const info = qJumpInfo(r.target, r.branchObj.jumpParaId);
+  if(S.cfgMode === 'mind'){
+    qMindMount();
+    const rail = $('#qrail');
+    if(rail) rail.innerHTML = qRightHtml();
+    qMindCard();
+  } else {
+    renderCfg2();
+  }
+  toast(info ? ('分支「' + (r.branchObj.label || '分支') + '」已关联跳至 ' + info.full) : ('已取消分支「' + (r.branchObj.label || '分支') + '」的段落跳转'));
+}
 function qSetDesc(id, k, v){
   const r = QN[id]; if(!r || !r.n) return;
   qHistSoft();
@@ -11053,7 +11703,7 @@ function qInsertPar(name, type){
   if(!r || !r.n || r.n.type !== 'desc'){ toast('请先选中一个描述段', true); return; }
   if(r.n.empty){ toast('空描述段无正文，请先转为普通描述段再插入参数', true); return; }
   qHistBefore();
-  const tokKind = type === 'image' ? 'img' : type === 'logic' ? 'lg' : 'par';
+  const tokKind = type === 'image' ? 'img' : type === 'logic' ? 'lg' : type === 'select' ? 'sel' : 'par';
   const shown = type === 'image' ? ('#' + name + '#') : type === 'logic' ? ('〈' + name + '〉') : ('〔' + name + '〕');
   const box = document.querySelector('.qrte[data-desc-rte="1"]');
   const doc = box && box.getAttribute('data-desc-id') === r.n._id ? box.querySelector('.rte-doc') : null;
@@ -11064,6 +11714,12 @@ function qInsertPar(name, type){
     const sel = window.getSelection ? window.getSelection() : null;
     if(sel && sel.rangeCount && doc.contains(sel.anchorNode)){
       const rg = sel.getRangeAt(0);
+      const hostChip = (rg.startContainer.nodeType === 1 ? rg.startContainer : rg.startContainer.parentNode);
+      const outerChip = hostChip && hostChip.closest ? hostChip.closest('[data-tok]') : null;
+      if(outerChip && doc.contains(outerChip)){
+        rg.setStartAfter(outerChip);
+        rg.collapse(true);
+      }
       rg.deleteContents();
       rg.insertNode(chip);
       rg.setStartAfter(chip);
@@ -11075,11 +11731,15 @@ function qInsertPar(name, type){
       last.appendChild(chip);
     }
     qRecRteSync(doc, true);
+    qRecordParUse(name);
+    const lb = document.getElementById('qlibbody');
+    if(lb && S.libTab === 'lib') lb.innerHTML = qLibBody();
     toast('已插入 ' + shown);
     return;
   }
   r.n.content = (r.n.content || '') + (r.n.content && !/\s$/.test(r.n.content) ? ' ' : '') + shown;
   r.n.params = qParams(r.n.content);
+  qRecordParUse(name);
   renderCfg2();
   toast('已插入 ' + shown);
 }
@@ -11396,13 +12056,12 @@ function qModInspHtml(){
   const head = (tag, title, cls) => '<div class="qi-h"><span class="qi-tag ' + (cls || '') + '">' + tag + '</span><span>' + title + '</span></div>';
   const descFields = d => {
     d = d && d.type === 'desc' ? d : {};
-    const opts = ['','符合','部分符合','不符合','不适用'].map(o => '<option value="' + o + '"' + ((d.concl || '') === o ? ' selected' : '') + '>' + (o || '（未设）') + '</option>').join('');
-    return '<label class="qlabel">描述正文（〔参数〕 #图片位# 〈逻辑〉）</label>'
-      + '<textarea class="qinp" rows="4" onchange="qModField(\'' + sel + '\',\'content\',this.value)">' + esc(d.content || '') + '</textarea>'
-      + '<div class="qi-ps">' + qModDescParamsHtml(d) + '</div>'
-      + '<label class="qlabel">结论</label><select class="qinp" onchange="qModField(\'' + sel + '\',\'concl\',this.value)">' + opts + '</select>'
-      + '<div class="qi-row"><span><label class="qlabel">得分</label><input class="qinp" value="' + esc(d.score == null ? '' : d.score) + '" onchange="qModField(\'' + sel + '\',\'score\',this.value)"></span>'
-      + '<span><label class="qlabel">DAK</label><input class="qinp" value="' + esc(d.dak || '') + '" onchange="qModField(\'' + sel + '\',\'dak\',this.value)"></span></div>';
+    return '<label class="qlabel">描述正文（参数以标签展示，可点标签改名或删除）</label>'
+      + '<div class="rte qrte qdesc-rte" data-mod-desc-rte="1" data-mod-sel="' + esc(sel) + '">'
+      + '<div class="rte-tb">' + qRecRteToolbar() + '<span class="tip">已写回</span></div>'
+      + '<div class="rte-doc" contenteditable="true" spellcheck="false" oninput="qRecRteSync(this,false)" onblur="qRecRteBlur(this)">' + (qRecRichHtml(d.content) || '<p><br></p>') + '</div>'
+      + '</div>'
+      + '<div class="qi-ps">' + qModDescParamsHtml(d) + '</div>';
   };
   if(!sel || sel === '__root'){
     const t = ed.tree;
@@ -12482,22 +13141,29 @@ function qMindMount(){
 
   MIND.links = links;
   MIND.lbls = {};
+  const mindCurT = qCurT();
   const labels = links.filter(L => L.branch && L.branch.label).map(L => {
     const A = MIND.map[L.from], B = MIND.map[L.to]; if(!A || !B) return '';
     const k = qKind(L.branch.kind);
     const gap = B.x - (A.x + A.w);
     const y = Math.round((A.y + A.h / 2 + B.y + B.h / 2) / 2);
     const mx = Math.round(A.x + A.w + gap / 2);
-    const maxW = Math.max(46, Math.min(150, gap - 10));
-    const estW = Math.min(maxW, Math.max(38, String(L.branch.label).length * 11 + 16));
     const bOK = !!QN[L.branch._bid];
+    const jInfo = bOK ? qJumpInfo(mindCurT, L.branch.jumpParaId) : null;
+    const jValid = !!(jInfo && jInfo.idx > S.cfgPi);
+    const maxW = Math.max(46, Math.min(jValid ? 200 : 150, gap - 6));
+    const txtLen = String(L.branch.label).length + (jValid ? jInfo.short.length + 3 : 0);
+    const estW = Math.min(maxW, Math.max(38, txtLen * 11 + 20));
     MIND.lbls[L.to] = { x:mx - estW / 2, y:y - 11, w:estW, h:22, bid:L.branch._bid };
     /* v18：模块本体展开出来的分支标签是只读副本（不在当前段落的条件树里），只展示不可重命名 */
-    return '<div class="qmlbl ' + k + (bOK ? '' : ' ro') + '" data-to="' + L.to + '"'
+    const tip = bOK
+      ? (jValid ? ('已关联跳转：' + jInfo.full + ' · 单击编辑分支与跳转；双击重命名') : '单击选中分支（右侧可关联后续段落跳转）；双击重命名；按住拖动可换父分支')
+      : '模块内的分支（只读）· 要改请在模块库编辑模块';
+    return '<div class="qmlbl ' + k + (bOK ? '' : ' ro') + (S.cfgSel === L.branch._bid ? ' sel' : '') + '" data-to="' + L.to + '"'
       + (bOK ? ' data-bid="' + L.branch._bid + '"' : '')
-      + ' style="left:' + mx + 'px;top:' + y + 'px;max-width:' + maxW + 'px" title="' + (bOK ? '点击重命名分支；按住拖动可关联到其他分支下' : '模块内的分支（只读）· 要改请在模块库编辑模块') + '" '
-      + (bOK ? 'onclick="event.stopPropagation();if(MIND._justDragged && Date.now()-MIND._justDragged<260)return;qMindRenameBranch(\'' + L.branch._bid + '\')"' : '')
-      + '>' + esc(L.branch.label) + '</div>';
+      + ' style="left:' + mx + 'px;top:' + y + 'px;max-width:' + maxW + 'px" title="' + esc(tip) + '" '
+      + (bOK ? 'onclick="event.stopPropagation();if(MIND._justDragged && Date.now()-MIND._justDragged<260)return;qMindSelect(\'' + L.branch._bid + '\')" ondblclick="event.stopPropagation();qMindRenameBranch(\'' + L.branch._bid + '\')"' : '')
+      + '>' + esc(L.branch.label) + (jValid ? '<span class="qjmp-b">↪ ' + esc(jInfo.short) + '</span>' : '') + '</div>';
   }).join('');
 
 
@@ -12511,7 +13177,12 @@ function qMindMount(){
       return '<div class="qmn desc' + (n.empty ? ' empty' : '') + (n.mvin ? ' mvin' : '') + sel + '" data-id="' + n.id + '" style="' + sty + '"' + dnd + '>'
         + '<b>' + esc(n.t) + '</b><span>' + (n.empty ? '无正文 · 自动跳过' : esc(txt.slice(0, 40)) + (txt.length > 40 ? '…' : '')) + '</span></div>';
     }
-    if(n.k === 'miss') return '<div class="qmn miss' + sel + '" data-id="' + n.id + '" style="' + sty + '"' + dnd + '>＋ 待配置</div>';
+    if(n.k === 'miss'){
+      const mj = n.branch ? qJumpInfo(mindCurT, n.branch.jumpParaId) : null;
+      const mjValid = !!(mj && mj.idx > S.cfgPi);
+      return '<div class="qmn miss' + (mjValid ? ' jmp' : '') + sel + '" data-id="' + n.id + '" style="' + sty + '"' + dnd + ' title="' + esc(mjValid ? ('直接跳至 ' + mj.full) : '待配置出口') + '">'
+        + (mjValid ? ('↪ 跳至' + esc(mj.short)) : '＋ 待配置') + '</div>';
+    }
     if(n.k === 'ref'){
       return '<div class="qmn ref' + (n.mvin ? ' mvin' : '') + sel + '" data-id="' + n.id + '" style="' + sty + '"' + dnd + '>'
         + '<span class="rft">⇄ ' + esc(n.t) + '</span>'
@@ -13043,12 +13714,13 @@ function qMindRail(force){
 }
 function qMindSelect(id, reveal){
   if(id && MIND.map[id] && MIND.map[id].mvin) id = MIND.map[id].mvin;   /* v18：模块内部节点 = 选中它所属的模块引用 */
-  if(id && !MIND.map[id] && $('#qstage')) qMindMount();   /* 重新渲染后旧索引失效，先重建 */
-  if(id && !MIND.map[id]) id = null;
+  if(id && !MIND.map[id] && !(QN[id] && QN[id].branchObj) && $('#qstage')) qMindMount();   /* 重新渲染后旧索引失效，先重建 */
+  if(id && !MIND.map[id] && !(QN[id] && QN[id].branchObj)) id = null;
   S.cfgSel = id || null;
   S.mindRail = !!id;
   if(id) S.cfgRtab = 'edit';
   $$('#qcanvas .qmn').forEach(el => el.classList.toggle('sel', el.dataset.id === S.cfgSel));
+  $$('#qcanvas .qmlbl').forEach(el => el.classList.toggle('sel', el.dataset.bid === S.cfgSel));
   const rail = $('#qrail');
   if(rail){ rail.classList.toggle('on', !!S.mindRail); rail.innerHTML = qRightHtml(); }
   qMindCard(); qMindToolbar();
@@ -13072,8 +13744,9 @@ function qMindCard(){
   const el = $('#qmmcard'); if(!el) return;
   const T = qTarget(S.cfgLayer, S.cfgTid), P = T.paragraphs[S.cfgPi];
   if(!P){ el.innerHTML = ''; return; }
-  const miss = qMissing(P.tree), m = MIND.map[S.cfgSel];
-  const selTxt = !m ? '未选择'
+  const miss = qMissing(P.tree), m = MIND.map[S.cfgSel], rb = !m && QN[S.cfgSel] && QN[S.cfgSel].branchObj;
+  const selTxt = rb ? ('分支 · ' + (rb.label || '分支'))
+    : !m ? '未选择'
     : m.k === 'root' ? '段落根节点'
     : m.k === 'miss' ? '待配置（空位）'
     : m.k === 'desc' ? (m.d.title || '描述段')
@@ -13110,11 +13783,11 @@ function qMindCtx(e, id){
   const multi = inSel ? (S.mindSelIds || []).slice() : [];
   qMindSelect(id);
   const m = MIND.map[id]; if(!m) return;
-  const isSlot = m.k === 'miss', isRoot = m.k === 'root';
+  const isSlot = m.k === 'miss', isRoot = m.k === 'root', isDesc = m.k === 'desc';
   const can = {
-    child: !isRoot && (isSlot || m.k === 'cond' || m.k === 'desc' || m.k === 'ref'),
-    desc: true,
-    nextcond: m.k === 'desc' && !m.nextOf && !m.next,
+    child: !isRoot && (isSlot || m.k === 'cond' || isDesc || m.k === 'ref'),
+    desc: !isDesc,
+    nextcond: isDesc && !m.nextOf && !m.next,
     empty: (isSlot || m.k === 'cond'),
     sib: !!m.branch,
     mod: multi.length ? true : (!isRoot && !isSlot),
@@ -13126,7 +13799,7 @@ function qMindCtx(e, id){
   /* v18：模块引用内部展开的分支是只读副本，不能在此加子节点 / 存为模块 */
   const isRefMod = m.k === 'ref';
   can.child = !isRefMod;
-  can.desc = !isRefMod;
+  can.desc = !isRefMod && !isDesc;
   can.nextcond = can.nextcond && !isRefMod;
   can.empty = can.empty && !isRefMod;
   can.mod = multi.length ? true : (!isRoot && !isSlot && !isRefMod);
@@ -13136,7 +13809,7 @@ function qMindCtx(e, id){
     + (key ? '<kbd>' + key + '</kbd>' : '') + '</div>';
   const menu = '<div class="qmm-in">'
     + it('child', '加子条件', 'Tab', can.child)
-    + it('desc', '加描述段', 'Insert', can.desc)
+    + (isDesc ? '' : it('desc', '加描述段', 'Insert', can.desc))
     + it('nextcond', '＋ 后续条件分支', '', can.nextcond)
     + it('empty', '＋ 空描述段（出口）', '', can.empty)
     + it('sib', '加兄弟分支', 'Enter', can.sib)
@@ -13158,7 +13831,7 @@ function qMindCtx(e, id){
   mm.innerHTML = menu; mm.style.display = 'block';
   const r = st.getBoundingClientRect();
   let x = e.clientX - r.left + 4, y = e.clientY - r.top + 2;
-  const mw = 200, mh = 356;
+  const mw = mm.offsetWidth || 200, mh = mm.offsetHeight || 356;
   if(x + mw > r.width - 6) x = Math.max(6, r.width - mw - 6);
   if(y + mh > r.height - 30) y = Math.max(6, r.height - mh - 30);
   mm.style.left = x + 'px'; mm.style.top = y + 'px';
@@ -13192,6 +13865,7 @@ function qMindReplace(m, node){
 }
 function qMindAddChild(type){
   const m = MIND.map[S.cfgSel]; if(!m) return;
+  if(type === 'desc' && m.k === 'desc') return;
   qHistBefore();
   const mk = () => type === 'cond'
     ? QC('新条件', [QB('是', 'yes', null), QB('否', 'no', null)])
@@ -13481,9 +14155,14 @@ function startWiz2(tid, oid){
   const L = layerOfTarget(tid), T = w2Target(L.id, tid);
   qEnsure(T);
   const k0 = T.key.rows[0] || { cert:'有效', mod:'符合' };
+  const existRow = getRow(tid, oid);
+  const initHasDak = rowHasDak(existRow);
+  if(initHasDak) rowFitFac(existRow);
   S.w2 = { lid:L.id, tid, oid, step:0, pi:0, pick:{}, params:{}, imgDel:{}, at:'',
     key:{ cert:k0.cert, mod:k0.mod },
-    quant:{ level:T.quant.level, concl:'', dak:'', score:null } };
+    quant: initHasDak
+      ? { level:T.quant.level, concl:existRow.concl || '', dak:existRow.dak, score:existRow.score, ra:existRow.ra, rk:existRow.rk, manualDak:true, userChangedDak:false, clearedDak:false }
+      : { level:T.quant.level, concl:'待确认', dak:'', score:null, ra:null, rk:null, manualDak:false, userChangedDak:false, clearedDak:false } };
   renderWiz2();
 }
 function w2T(){ return w2Target(S.w2.lid, S.w2.tid); }
@@ -13493,14 +14172,14 @@ function w2L(){ return w2Layer(S.w2.lid); }
    descs 严格按主分支命中段落在前、子分支命中段落在后排列。 */
 function w2Resolve(pi){
   const w = S.w2, T = w2T(), P = T.paragraphs[pi];
-  if(!P) return { node:null, trail:[], pending:false, descs:[], empty:false, skippedEmpty:0, autoSkipped:[] };
+  if(!P) return { node:null, trail:[], pending:false, descs:[], empty:false, skippedEmpty:0, autoSkipped:[], jumpParaId:'', jumpBranchLabel:'' };
   const picks = (w.pick[pi] || []).slice();
   const trail = [], descs = [], autoSkipped = [];
-  let n = P.tree, guard = 0, empty = false, skippedEmpty = 0;
+  let n = P.tree, guard = 0, empty = false, skippedEmpty = 0, jumpParaId = '', jumpBranchLabel = '';
   while(n && guard++ < 80){
     if(n.type === 'ref'){
       const m = w2Mod(n.moduleId);
-      if(!m) return { node:null, trail, pending:false, descs, empty:empty && !descs.length, skippedEmpty, autoSkipped };
+      if(!m) return { node:null, trail, pending:false, descs, empty:empty && !descs.length, skippedEmpty, autoSkipped, jumpParaId, jumpBranchLabel };
       n = m.tree; continue;
     }
     if(n.type === 'desc'){
@@ -13508,35 +14187,96 @@ function w2Resolve(pi){
       else descs.push(n);
       if(n.next){ n = n.next; continue; }
       const last = descs.length ? descs[descs.length - 1] : (empty ? n : null);
-      return { node:last, trail, pending:false, descs, empty:empty && !descs.length, skippedEmpty, autoSkipped };
+      return { node:last, trail, pending:false, descs, empty:empty && !descs.length, skippedEmpty, autoSkipped, jumpParaId, jumpBranchLabel };
     }
-    if(n.type !== 'cond') return { node:n, trail, pending:false, descs, empty:empty && !descs.length, skippedEmpty, autoSkipped };
+    if(n.type !== 'cond') return { node:n, trail, pending:false, descs, empty:empty && !descs.length, skippedEmpty, autoSkipped, jumpParaId, jumpBranchLabel };
     const brs = n.branches || [];
-    /* 条件出口全部是空描述段（或无内容）时，程序识别到空描述段后自动跳过该条件选择 */
+    /* 条件出口全部是空描述段（或无内容且未配置跳转）时，程序识别到空描述段后自动跳过该条件选择 */
     const emptyBr = brs.find(b => b.node && b.node.type === 'desc' && b.node.empty);
-    const noRealContent = brs.length > 0 && brs.every(b => !b.node || (b.node.type === 'desc' && b.node.empty));
+    const noRealContent = brs.length > 0 && brs.every(b => (!b.node && !b.jumpParaId) || (b.node && b.node.type === 'desc' && b.node.empty));
     if((n.autoSkip || noRealContent) && emptyBr){
       trail.push(emptyBr.label);
       autoSkipped.push(emptyBr.label);
+      if(emptyBr.jumpParaId){ jumpParaId = emptyBr.jumpParaId; jumpBranchLabel = emptyBr.label; }
       n = emptyBr.node; continue;
     }
     const label = picks.shift();
-    if(label === undefined) return { node:n, trail, pending:true, descs, empty:empty && !descs.length, skippedEmpty, autoSkipped };
+    if(label === undefined) return { node:n, trail, pending:true, descs, empty:empty && !descs.length, skippedEmpty, autoSkipped, jumpParaId, jumpBranchLabel };
     const b = brs.find(x => x.label === label);
-    if(!b) return { node:n, trail, pending:true, descs, empty:empty && !descs.length, skippedEmpty, autoSkipped };
+    if(!b) return { node:n, trail, pending:true, descs, empty:empty && !descs.length, skippedEmpty, autoSkipped, jumpParaId, jumpBranchLabel };
     trail.push(label);
+    if(b.jumpParaId){ jumpParaId = b.jumpParaId; jumpBranchLabel = b.label; }
+    if(!b.node && jumpParaId){
+      return { node:{ type:'jump', jumpParaId }, trail, pending:false, descs, empty:false, skippedEmpty, autoSkipped, jumpParaId, jumpBranchLabel };
+    }
     n = b.node;
   }
-  return { node:null, trail, pending:false, descs, empty:empty && !descs.length, skippedEmpty, autoSkipped };
+  return { node:null, trail, pending:false, descs, empty:empty && !descs.length, skippedEmpty, autoSkipped, jumpParaId, jumpBranchLabel };
 }
-/* 当前指标全段命中描述段（按段落顺序、段内主分支 → 子分支顺序），自动排除空描述段 */
+function w2IsParaDone(r){
+  return !!(r && !r.pending && r.node && (r.node.type === 'desc' || r.node.type === 'jump'));
+}
+/* 计算当前各段落的跳转流转：当某段落所选分支关联了后续段落时，中间段落自动标记为 skipped */
+function w2ParaFlow(){
+  const T = w2T(), paras = (T && T.paragraphs) || [];
+  const skipped = {}, jumpTo = {};
+  let i = 0;
+  while(i < paras.length){
+    const r = w2Resolve(i);
+    if(w2IsParaDone(r) && r.jumpParaId){
+      const ti = paras.findIndex(p => p && p.id === r.jumpParaId);
+      if(ti > i){
+        jumpTo[i] = ti;
+        const byName = qCondParaTitle(paras[i], i), toName = qCondParaTitle(paras[ti], ti);
+        for(let k = i + 1; k < ti; k++) skipped[k] = { byPi:i, byName, toPi:ti, toName };
+        i = ti;
+        continue;
+      }
+    }
+    i++;
+  }
+  return { skipped, jumpTo };
+}
+function w2NextActivePi(fromPi, dir){
+  const T = w2T(), paras = (T && T.paragraphs) || [], flow = w2ParaFlow();
+  let i = fromPi + dir;
+  while(i >= 0 && i < paras.length){
+    if(!flow.skipped[i]) return i;
+    i += dir;
+  }
+  return -1;
+}
+/* 当前指标全段命中描述段（按段落顺序、段内主分支 → 子分支顺序），自动排除空描述段与被跳转跳过的中间段落 */
 function w2HitDescs(){
-  const T = w2T();
-  return (T.paragraphs || []).reduce((a, p, i) => a.concat(w2Resolve(i).descs || []), []);
+  const T = w2T(), flow = w2ParaFlow();
+  return (T.paragraphs || []).reduce((a, p, i) => flow.skipped[i] ? a : a.concat(w2Resolve(i).descs || []), []);
 }
 function w2Choose(label){
-  const w = S.w2; w.pick[w.pi] = (w.pick[w.pi] || []).concat([label]);
+  const w = S.w2, T = w2T(), curPi = w.pi;
+  w.jumpNotice = null;
+  w.pick[curPi] = (w.pick[curPi] || []).concat([label]);
   if(w.quant){ w.quant.manualDak = false; w.quant.dak = ''; }
+  /* 若该分支（或所经分支链）关联了后续段落，选中并完成本段判定后自动跳至目标段落并跳过中间段落 */
+  const rAfter = w2Resolve(curPi);
+  if(w2IsParaDone(rAfter) && rAfter.jumpParaId && T && Array.isArray(T.paragraphs)){
+    const ti = T.paragraphs.findIndex(p => p && p.id === rAfter.jumpParaId);
+    if(ti > curPi){
+      const skippedNames = [];
+      for(let k = curPi + 1; k < ti; k++){
+        delete w.pick[k];
+        skippedNames.push('第 ' + (k + 1) + ' 组 · ' + qCondParaTitle(T.paragraphs[k], k));
+      }
+      w.pi = ti;
+      w.jumpNotice = {
+        fromPi: curPi,
+        toPi: ti,
+        label: rAfter.jumpBranchLabel || label,
+        targetTitle: '第 ' + (ti + 1) + ' 组 · ' + qCondParaTitle(T.paragraphs[ti], ti),
+        skippedCount: ti - curPi - 1,
+        skippedNames
+      };
+    }
+  }
   renderWiz2(); setTimeout(() => { const m = $('.w2b'); if(m) m.scrollTop = m.scrollHeight; }, 0);
 }
 function w2ChooseIdx(bi){
@@ -13549,25 +14289,43 @@ function w2ChooseIdx(bi){
 function w2Undo(){
   const w = S.w2; const arr = w.pick[w.pi] || [];
   arr.pop();
+  w.jumpNotice = null;
   if(w.quant){ w.quant.manualDak = false; w.quant.dak = ''; }
   renderWiz2();
 }
-function w2StepPi(i){ S.w2.pi = Math.max(0, Math.min(w2T().paragraphs.length - 1, i)); renderWiz2(); }
+function w2StepDir(dir){
+  const ni = w2NextActivePi(S.w2.pi, dir);
+  if(ni >= 0) w2StepPi(ni);
+}
+function w2StepPi(i){
+  const T = w2T(), target = Math.max(0, Math.min(T.paragraphs.length - 1, i));
+  const flow = w2ParaFlow();
+  if(flow.skipped[target]){
+    const sk = flow.skipped[target];
+    toast('该段落已因「第 ' + (sk.byPi + 1) + ' 组 · ' + sk.byName + '」的分支跳转被跳过；如需填写请先回到第 ' + (sk.byPi + 1) + ' 组重选', true);
+    return;
+  }
+  S.w2.jumpNotice = null;
+  S.w2.pi = target;
+  renderWiz2();
+}
 function w2AllDone(){
-  const T = w2T();
-  return T.paragraphs.every((p, i) => { const r = w2Resolve(i); return r.node && r.node.type === 'desc' && !r.pending; });
+  const T = w2T(), flow = w2ParaFlow();
+  return T.paragraphs.every((p, i) => flow.skipped[i] || w2IsParaDone(w2Resolve(i)));
 }
 function w2Params(){
-  const T = w2T(), out = [];
+  const T = w2T(), flow = w2ParaFlow(), out = [];
   T.paragraphs.forEach((p, i) => {
+    if(flow.skipped[i]) return;
     const r = w2Resolve(i);
     (r.descs || []).forEach(d => (d.params || []).forEach(pp => { if(!out.some(x => x.name === pp.name)) out.push(pp); }));
   });
   return out;
 }
 function w2Result(){
-  const T = w2T(); let res = { concl:'', score:null, dak:'' };
+  const T = w2T(), flow = w2ParaFlow(); let res = { concl:'', score:null, dak:'' };
   T.paragraphs.forEach((p, i) => {
+    if(flow.skipped[i]) return;
     const r = w2Resolve(i);
     (r.descs || []).forEach(d => {
       if(d.dak || d.concl){
@@ -13606,24 +14364,72 @@ function w2Quant(){
   const lv = (T.quant && T.quant.level) || q.level || '三级';
   q.level = lv;
   const autoDak = w2AutoDak(T, lv);
-  const dak = (q.manualDak && q.dak) ? q.dak : autoDak;
-  const hit = w2QuantRowByDak(T, lv, dak);
+  if(q.manualDak && DAK_RULE[q.dak]){
+    const rule = DAK_RULE[q.dak];
+    const ra = rule.ra.length ? (rule.ra.indexOf(Number(q.ra)) >= 0 ? Number(q.ra) : 1) : null;
+    const rk = rule.rk.length ? (rule.rk.indexOf(Number(q.rk)) >= 0 ? Number(q.rk) : 1) : null;
+    const score = dakScore(q.dak, ra, rk);
+    q.ra = ra; q.rk = rk; q.concl = rule.concl; q.score = score;
+    return {
+      level:lv, dak:q.dak, concl:rule.concl, score:score,
+      scoreText:score == null ? 'N/A' : Number(score).toFixed(2),
+      ra:ra, rk:rk, autoDak, manual:true
+    };
+  }
+  const hit = w2QuantRowByDak(T, lv, autoDak);
   q.dak = hit.dak;
   q.concl = hit.concl;
   q.score = hit.score;
-  return { level:lv, dak:hit.dak, concl:hit.concl, score:hit.score, scoreText:hit.scoreText, autoDak, manual:!!q.manualDak };
+  return { level:lv, dak:hit.dak, concl:hit.concl, score:hit.score, scoreText:hit.scoreText, ra:null, rk:null, autoDak, manual:false };
 }
 function w2SetQuant(k, v){
   const q = S.w2.quant;
   if(k === 'dak'){
     q.dak = v;
     q.manualDak = true;
+    q.userChangedDak = true;
+    q.clearedDak = false;
   }
+  renderWiz2();
+}
+function w2SetRecDak(v){
+  const q = S.w2 && S.w2.quant; if(!q) return;
+  if(!v || v === '待确认' || !DAK_RULE[v]){
+    q.manualDak = false;
+    q.userChangedDak = true;
+    q.clearedDak = true;
+    q.dak = '';
+    q.ra = null;
+    q.rk = null;
+    q.concl = '待确认';
+    q.score = null;
+  } else {
+    const rule = DAK_RULE[v];
+    q.manualDak = true;
+    q.userChangedDak = true;
+    q.clearedDak = false;
+    q.dak = v;
+    q.ra = rule.ra.length ? 1 : null;
+    q.rk = rule.rk.length ? 1 : null;
+    q.concl = rule.concl;
+    q.score = dakScore(v, q.ra, q.rk);
+  }
+  renderWiz2();
+}
+function w2SetRecFac(k, val){
+  const q = S.w2 && S.w2.quant; if(!q || !q.manualDak || !DAK_RULE[q.dak]) return;
+  const rule = DAK_RULE[q.dak];
+  const num = Number(val);
+  if(k === 'ra' && rule.ra.indexOf(num) >= 0) q.ra = num;
+  if(k === 'rk' && rule.rk.indexOf(num) >= 0) q.rk = num;
+  q.score = dakScore(q.dak, q.ra, q.rk);
+  q.concl = rule.concl;
+  q.userChangedDak = true;
   renderWiz2();
 }
 function w2ResetQuantDak(){
   const q = S.w2.quant;
-  if(q){ q.manualDak = false; q.dak = ''; }
+  if(q){ q.manualDak = false; q.dak = ''; q.ra = null; q.rk = null; }
   renderWiz2();
 }
 function w2SetPar(name, v){ S.w2.params[name] = v; }
@@ -13635,11 +14441,27 @@ function w2FillRaw(text){
     .replace(/#([^#]+)#/g, (m, n) => ((w.imgDel && w.imgDel[n]) ? '（本次未提供）' : '【图：' + n + '】'))
     .replace(/〈([^〉]+)〉/g, (m, n) => (w.params[n] != null ? w.params[n] : ''));
 }
+function w2ParaIdxByPid(pid){
+  const T = w2T();
+  return (T.paragraphs || []).findIndex(x => x && x.id === pid);
+}
+function w2ParaDescs(pid){
+  const pi = w2ParaIdxByPid(pid);
+  if(pi < 0) return w2HitDescs();
+  if(w2ParaFlow().skipped[pi]) return [];
+  return w2Resolve(pi).descs || [];
+}
+function w2ParaDone(pid){
+  const pi = w2ParaIdxByPid(pid);
+  if(pi < 0) return w2AllDone();
+  if(w2ParaFlow().skipped[pi]) return true;
+  return w2IsParaDone(w2Resolve(pi));
+}
 function w2Sys(){
   const T = w2T();
   const hits = w2HitDescs();
-  const kr = w2KeyRes(), q = w2Quant();
-  return {
+  const kr = w2KeyRes(), q = w2Quant(), flow = w2ParaFlow();
+  const sys = {
     '核查记录': hits.length ? hits.map(d => w2FillRaw(d.content)).join('\n') : (w2AllDone() ? '（空描述段，无核查正文）' : '（条件选择未完成）'),
     '依据条款': T.clause || '',
     '符合情况': q.concl,
@@ -13649,6 +14471,14 @@ function w2Sys(){
     'RK 修正': T.key.on ? kr.rk : '—',
     '系统等级': q.level
   };
+  (T.paragraphs || []).forEach((P, pi) => {
+    if(!P || !P.id) return;
+    if(flow.skipped[pi]){ sys['核查记录:' + P.id] = ''; return; }
+    const r = w2Resolve(pi), ds = r.descs || [];
+    const done = w2IsParaDone(r);
+    sys['核查记录:' + P.id] = ds.length ? ds.map(d => w2FillRaw(d.content)).join('\n') : (done ? '（空描述段，无核查正文）' : '（条件选择未完成）');
+  });
+  return sys;
 }
 function w2Fill(text){
   const sys = w2Sys(), w = S.w2;
@@ -13658,13 +14488,37 @@ function w2Fill(text){
     .replace(/#([^#]+)#/g, (m, n) => ((w.imgDel && w.imgDel[n]) ? '（本次未提供）' : '【图：' + n + '】'))
     .replace(/〈([^〉]+)〉/g, (m, n) => (w.params[n] != null ? w.params[n] : (sys[n] != null ? sys[n] : '')));
 }
+/* 作业端【测评记录】实际展示段落：与【条件选择】中命中的非空段落一一对应 */
+function w2ActiveRecParas(T){
+  if(!T) return [];
+  qSyncCheckParas(T);
+  const w = S.w2;
+  const paras = (T.rec && Array.isArray(T.rec.paras)) ? T.rec.paras : [];
+  return paras.filter(p => {
+    if(!p || qIsHiddenRecPara(p)) return false;
+    if(p._syncedCheck && p._condPid){
+      const key = '核查记录:' + p._condPid;
+      const hasOv = !!(w && w.params && w.params[key] != null && String(w.params[key]).trim() !== '');
+      if(hasOv) return true;
+      return w2ParaDescs(p._condPid).length > 0;
+    }
+    if(p._syncedCheck){
+      const hasOv = !!(w && w.params && w.params['核查记录'] != null && String(w.params['核查记录']).trim() !== '');
+      return hasOv || w2HitDescs().length > 0;
+    }
+    return !!String(p.content || '').trim();
+  });
+}
 function w2ParaSrc(p){
   if(!p) return '';
-  return (p._syncedCheck && !p._manual) ? '〔核查记录〕' : String(p.content || '');
+  if(p._syncedCheck && !p._manual){
+    return p._condPid ? ('〔核查记录:' + p._condPid + '〕') : '〔核查记录〕';
+  }
+  return String(p.content || '');
 }
 function w2Record(){
   const T = w2T();
-  return (T.rec.paras || []).map(p => w2Fill(w2ParaSrc(p))).filter(s => String(s || '').trim()).join('\n');
+  return w2ActiveRecParas(T).map(p => w2Fill(w2ParaSrc(p))).filter(s => String(s || '').trim()).join('\n');
 }
 /* 记录 → 富文本 HTML：参数 / 图位保留为可点 chip，回填到列表后仍可改（v6） */
 function w2Rich(text, depth){
@@ -13680,11 +14534,14 @@ function w2Rich(text, depth){
     }
     const n = m[1] !== undefined ? m[1] : m[3];
     const cls = m[3] !== undefined ? 'rt-log' : 'rt-par';
-    if(n === '核查记录' && !depth){             /* 核查记录：展开为命中的描述段，正文可直接编辑 */
+    if((n === '核查记录' || n.indexOf('核查记录:') === 0) && !depth){             /* 核查记录：按对应段落展开为命中的描述段，正文可直接编辑 */
+      const pid = n.indexOf('核查记录:') === 0 ? n.slice(5) : '';
       const ovr = w.params && w.params[n];
+      const ds = pid ? w2ParaDescs(pid) : w2HitDescs();
+      const done = pid ? w2ParaDone(pid) : w2AllDone();
       out.push((ovr != null && ovr !== '') ? esc(String(ovr)).replace(/\n/g, '<br>')
-        : (w2HitDescs().map(d => w2Rich(d.content, 1)).filter(x => x).join('<br>')
-            || '<span class="rt-empty">' + (w2AllDone() ? '（空描述段，无核查正文）' : '（条件选择尚未完成，暂无核查记录）') + '</span>'));
+        : (ds.map(d => w2Rich(d.content, 1)).filter(x => x).join('<br>')
+            || '<span class="rt-empty">' + (done ? '（空描述段，无核查正文）' : '（条件选择尚未完成，暂无核查记录）') + '</span>'));
       last = re.lastIndex; continue;
     }
     const pv = w2ParVal(n);
@@ -13693,7 +14550,7 @@ function w2Rich(text, depth){
       last = re.lastIndex; continue;
     }
     out.push('<span class="' + cls + '" contenteditable="false" data-par="' + esc(n) + '"'
-      + ' title="参数「' + esc(n) + '」：点击可修改' + (pv.sys ? '（默认取前四步结果）' : '') + '"'
+      + ' title="参数「' + esc(n) + '」：点击可修改' + (pv.sys ? '（默认取前序步骤结果）' : '') + '"'
       + ' onclick="rtEditPar(this,event)">'
       + (pv.v ? esc(pv.v.replace(/\n/g, ' ')) : '〔' + esc(n) + '〕') + '</span>');
     last = re.lastIndex;
@@ -13703,19 +14560,33 @@ function w2Rich(text, depth){
 }
 function w2RecordHtml(){
   const T = w2T();
-  const paras = (T.rec && T.rec.paras) || [];
-  if(!paras.length) return '<p class="rt-empty">配置端未维护测评记录段落</p>';
-  return paras.map(p => {
+  const paras = w2ActiveRecParas(T);
+  if(!paras.length) return '<p class="rt-empty">当前条件选择尚未命中含正文段落</p>';
+  const out = paras.map(p => {
     const body = w2Rich(w2ParaSrc(p));
     return body ? '<p>' + body + '</p>' : '';
-  }).filter(Boolean).join('') || '<p class="rt-empty">（本项测评记录正文为空，可点击直接补写）</p>';
+  }).filter(Boolean).join('');
+  return rtNormalizeImgSepHtml(out) || '<p class="rt-empty">（本项测评记录正文为空，可点击直接补写）</p>';
 }
+/* 作业端【图片上传】仅提取【条件选择】已命中条件分支描述段中包含的图片参数 */
 function w2RecImgs(){
-  const T = w2T(), out = [];
+  const T = w2T(), w = S.w2, out = [];
   const add = n => { if(n && out.indexOf(n) < 0) out.push(n); };
-  (T.img.items || []).forEach(it => add(it.name));
-  (T.rec.paras || []).forEach(p => qImgs(p.content).forEach(add));
-  T.paragraphs.forEach(p => qWalk(p.tree, x => { if(x.type === 'desc') qImgs(x.content).forEach(add); }));
+  w2ActiveRecParas(T).forEach(p => {
+    const src = w2ParaSrc(p);
+    const mChk = src.match(/^〔核查记录(?::([^〕]+))?〕$/);
+    if(mChk){
+      const pid = mChk[1] || '';
+      const key = pid ? ('核查记录:' + pid) : '核查记录';
+      if(w && w.params && w.params[key] != null && String(w.params[key]).trim() !== ''){
+        qImgs(w.params[key]).forEach(add);
+      } else {
+        (pid ? w2ParaDescs(pid) : w2HitDescs()).forEach(d => qImgs(d.content).forEach(add));
+      }
+    } else {
+      qImgs(src).forEach(add);
+    }
+  });
   return out;
 }
 function w2ImgSlots(){ return w2RecImgs().map(n => ({ name:n, type:'image' })); }
@@ -13749,9 +14620,15 @@ function w2RecParams(){
 function w2AutoSkip(){
   const w = S.w2, T = w2T(); if(!w || !T) return;
   w.skipNotice = '';
-  const doneOf = i => { const r = w2Resolve(i); return r.node && r.node.type === 'desc' && !r.pending; };
+  const flow = w2ParaFlow();
+  const doneOf = i => !!flow.skipped[i] || w2IsParaDone(w2Resolve(i));
   let guard = 0, skipped = false;
   while(guard++ <= T.paragraphs.length + 1){
+    if(flow.skipped[w.pi]){
+      const next = T.paragraphs.findIndex((p, i) => i > w.pi && !flow.skipped[i]);
+      if(next >= 0){ w.pi = next; continue; }
+      break;
+    }
     const r = w2Resolve(w.pi);
     if(r.empty && !r.descs.length && !r.pending){
       skipped = true;
@@ -13768,9 +14645,11 @@ function w2AutoSkip(){
 function renderWiz2(){
   const w = S.w2; if(!w) return;
   const T = w2T(), L = w2L(), o = findObj(w.oid) || OBJECTS[0];
+  if(QVISIBLE_STEPS.indexOf(w.step) < 0) w.step = QVISIBLE_STEPS[0];
   if(w.step === 0) w2AutoSkip();
-  const stepHtml = QSTEP_NAME.map((s, i) =>
-    '<div class="w2st ' + (i === w.step ? 'on' : i < w.step ? 'done' : '') + '"><i>' + (i < w.step ? '✓' : (i + 1)) + '</i>' + s + '</div>'
+  const pos = QVISIBLE_STEPS.indexOf(w.step), total = QVISIBLE_STEPS.length;
+  const stepHtml = QVISIBLE_STEPS.map((idx, p) =>
+    '<div class="w2st ' + (idx === w.step ? 'on' : p < pos ? 'done' : '') + '"><i>' + (p < pos ? '✓' : (p + 1)) + '</i>' + QSTEP_NAME[idx] + '</div>'
   ).join('<div class="w2ln"></div>');
   let body = '';
   if(w.step === 0) body = w2sCond(T);
@@ -13785,12 +14664,12 @@ function renderWiz2(){
     + '<div class="w2steps">' + stepHtml + '</div>'
     + '<div class="w2b">' + body + '</div>'
     + '<div class="w2f">'
-    + '<span class="w2prg"><i style="width:' + Math.round((w.step + 1) / QSTEP_NAME.length * 100) + '%"></i></span>'
-    + '<span class="w2flab">第 ' + (w.step + 1) + ' / ' + QSTEP_NAME.length + ' 步</span>'
+    + '<span class="w2prg"><i style="width:' + Math.round((pos + 1) / total * 100) + '%"></i></span>'
+    + '<span class="w2flab">第 ' + (pos + 1) + ' / ' + total + ' 步</span>'
     + '<button class="qbtn" onclick="closeWiz2()">取消</button>'
-    + (w.step > 0 ? '<button class="qbtn" onclick="S.w2.step--;renderWiz2()">上一步</button>' : '')
-    + (w.step === 0 ? '<button class="qbtn" onclick="w2StepPi(' + (w.pi - 1) + ')">上一组</button><button class="qbtn" onclick="w2StepPi(' + (w.pi + 1) + ')">下一组</button>' : '')
-    + (w.step < 4
+    + (pos > 0 ? '<button class="qbtn" onclick="w2Prev()">上一步</button>' : '')
+    + (w.step === 0 ? '<button class="qbtn" onclick="w2StepDir(-1)">上一组</button><button class="qbtn" onclick="w2StepDir(1)">下一组</button>' : '')
+    + (pos < total - 1
       ? '<button class="qbtn p" onclick="w2Next()">' + (w.step === 0 ? (canNext ? '条件已选完，下一步' : '继续选择') : '下一步') + '</button>'
       : '<button class="qbtn p" onclick="w2Confirm()">确认并回填</button>')
     + '</div></div>'
@@ -13800,22 +14679,31 @@ function renderWiz2(){
 }
 /* ---- ① 条件选择 ---- */
 function w2sCond(T){
-  const w = S.w2, r = w2Resolve(w.pi);
+  const w = S.w2, r = w2Resolve(w.pi), flow = w2ParaFlow();
   const chips = T.paragraphs.map((p, i) => {
-    const rr = w2Resolve(i), ok = rr.node && rr.node.type === 'desc';
-    return '<span class="w2p ' + (i === w.pi ? 'on' : ok ? 'ok' : '') + '" onclick="w2StepPi(' + i + ')">' + (i + 1) + ' ' + esc(p.name.replace(/^\d+\s*/, '')) + (ok ? ' ✓' : '') + '</span>';
+    const sk = flow.skipped[i];
+    const rr = sk ? null : w2Resolve(i), ok = !sk && w2IsParaDone(rr);
+    const cls = sk ? 'skipped' : (i === w.pi ? 'on' : ok ? 'ok' : '');
+    const tip = sk ? (' title="已由第 ' + (sk.byPi + 1) + ' 组分支跳转跳过"') : '';
+    return '<span class="w2p ' + cls + '"' + tip + ' onclick="w2StepPi(' + i + ')">' + (i + 1) + ' ' + esc(p.name.replace(/^\d+\s*/, '')) + (sk ? ' · 已跳过' : ok ? ' ✓' : '') + '</span>';
   }).join('');
   const crumb = '<div class="w2bc">已选：' + (r.trail.length ? r.trail.map(t => '<b>' + esc(t) + '</b>').join('<span>›</span>') : '<span style="color:#B8C2D2">（尚未选择）</span>')
     + (r.trail.length ? '<button class="qbtn" style="margin-left:auto" onclick="w2Undo()">撤销上一选</button>' : '') + '</div>';
   let card = '';
-  const navBtns = '<div style="margin-top:10px"><button class="qbtn" onclick="w2Undo()">重选本组</button>'
-    + (w.pi < T.paragraphs.length - 1 ? '<button class="qbtn p" style="margin-left:6px" onclick="w2StepPi(' + (w.pi + 1) + ')">下一组 →</button>' : '') + '</div>';
+  const prevPi = w2NextActivePi(w.pi, -1), nextPi = w2NextActivePi(w.pi, 1);
+  const navBtns = '<div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">'
+    + (prevPi >= 0 ? '<button class="qbtn" onclick="w2StepPi(' + prevPi + ')">← 上一组</button>' : '')
+    + '<button class="qbtn" onclick="w2Undo()">重选本组</button>'
+    + (nextPi >= 0 ? '<button class="qbtn p" onclick="w2StepPi(' + nextPi + ')">下一组 →</button>' : '') + '</div>';
   /* 已命中的描述段（主分支 → 后续子分支顺序）；空描述段不产出正文 */
   const hitBlock = (r.descs || []).length ? (() => {
     const n = r.descs.length;
+    const jInfo = r.jumpParaId ? qJumpInfo(T, r.jumpParaId) : null;
+    const jValid = !!(jInfo && jInfo.idx > w.pi);
     return '<div class="w2card"><div class="w2q">✓ 本组已命中 ' + n + ' 个描述段' + (n > 1 ? '（按主分支 → 子分支顺序展示含参内容）' : '') + '</div>'
       + r.descs.map((d, di) => '<div class="w2qs">' + (n > 1 ? (di === 0 ? '主分支命中 · ' : '子分支命中 · ') : '') + esc(d.title || '描述段') + '</div>'
         + '<div class="w2rec">' + esc(w2FillRaw(d.content)) + '</div>').join('')
+      + (jValid ? '<div class="w2qs" style="color:#5B3D96;margin-top:6px">↪ 本分支已关联跳转至：<b>第 ' + (jInfo.idx + 1) + ' 组 · ' + esc(jInfo.name) + '</b></div>' : '')
       + (r.skippedEmpty ? '<div class="w2qs" style="color:#64748B">◌ 已跳过 ' + r.skippedEmpty + ' 个空描述段</div>' : '')
       + '</div>';
   })() : '';
@@ -13823,17 +14711,35 @@ function w2sCond(T){
   const condBlock = nd => '<div class="w2card q"><div class="w2q">' + esc(nd.text) + '</div>'
       + '<div class="w2qs">第 ' + (w.pi + 1) + ' 组 · ' + esc(T.paragraphs[w.pi].name) + ' · 第 ' + (r.trail.length + 1) + ' 层判定'
       + ((r.descs || []).length ? '（前序描述段已命中，请继续选择后续条件）' : '') + '</div>'
-      + '<div class="w2brs">' + (nd.branches || []).map((b, bi) =>
-          '<button class="w2br" onclick="w2ChooseIdx(' + bi + ')">'
-          + '<span class="k ' + (qKind(b.kind) === 'y' ? 'y' : qKind(b.kind) === 'n' ? 'n' : '') + '">' + (qKind(b.kind) === 'y' ? '是' : qKind(b.kind) === 'n' ? '否' : '选项') + '</span>'
-          + '<span>' + esc(b.label) + '</span>'
-          + (b.node && b.node.type === 'desc' && b.node.empty ? '<span style="margin-left:auto;font-size:10.5px;color:#64748B">空描述段 · 自动跳过</span>'
-            : (b.node ? '' : '<span style="margin-left:auto;font-size:10.5px;color:#C53030">未配置出口</span>')) + '</button>').join('')
+      + '<div class="w2brs">' + (nd.branches || []).map((b, bi) => {
+          const jInfo = qJumpInfo(T, b.jumpParaId);
+          const jValid = !!(jInfo && jInfo.idx > w.pi);
+          const tail = jValid
+            ? '<span class="w2br-jmp">↪ 跳至第 ' + (jInfo.idx + 1) + ' 组 · ' + esc(jInfo.name) + '</span>'
+            : (b.node && b.node.type === 'desc' && b.node.empty
+              ? '<span style="margin-left:auto;font-size:10.5px;color:#64748B">空描述段 · 自动跳过</span>'
+              : (b.node ? '' : '<span style="margin-left:auto;font-size:10.5px;color:#C53030">未配置出口</span>'));
+          return '<button class="w2br" onclick="w2ChooseIdx(' + bi + ')">'
+            + '<span class="k ' + (qKind(b.kind) === 'y' ? 'y' : qKind(b.kind) === 'n' ? 'n' : '') + '">' + (qKind(b.kind) === 'y' ? '是' : qKind(b.kind) === 'n' ? '否' : '选项') + '</span>'
+            + '<span>' + esc(b.label) + '</span>' + tail + '</button>';
+        }).join('')
       + '</div></div>';
   if(r.pending && r.node && r.node.type === 'cond'){
     /* 关键修复：描述段后挂接的后续条件必须继续显示，不能因已命中描述段而被隐藏 */
     card = hitBlock + condBlock(r.node)
-      + '<div style="margin-top:10px"><button class="qbtn" onclick="w2Undo()">重选本组</button></div>';
+      + '<div style="margin-top:10px;display:flex;gap:6px">'
+      + (prevPi >= 0 ? '<button class="qbtn" onclick="w2StepPi(' + prevPi + ')">← 上一组</button>' : '')
+      + '<button class="qbtn" onclick="w2Undo()">重选本组</button></div>';
+  } else if(r.node && r.node.type === 'jump'){
+    const jInfo = qJumpInfo(T, r.jumpParaId);
+    const jValid = !!(jInfo && jInfo.idx > w.pi);
+    card = hitBlock + '<div class="w2card"><div class="w2q" style="color:#5B3D96">↪ 本组已按分支关联跳至目标段落</div>'
+      + '<div class="w2qs">' + (jValid ? ('已跳至 <b>第 ' + (jInfo.idx + 1) + ' 组 · ' + esc(jInfo.name) + '</b>' + (jInfo.idx - w.pi > 1 ? ('，自动跳过中间 ' + (jInfo.idx - w.pi - 1) + ' 个段落') : '')) : '已配置分支跳转') + '。</div>'
+      + '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">'
+      + (prevPi >= 0 ? '<button class="qbtn" onclick="w2StepPi(' + prevPi + ')">← 上一组</button>' : '')
+      + '<button class="qbtn" onclick="w2Undo()">重选本组</button>'
+      + (jValid ? '<button class="qbtn p" onclick="w2StepPi(' + jInfo.idx + ')">前往第 ' + (jInfo.idx + 1) + ' 组 →</button>' : '')
+      + '</div></div>';
   } else if((r.descs || []).length){
     card = hitBlock + (r.node === null
       ? '<div class="w2card"><div class="w2q">⚠ 后续分支未配置内容</div><div class="w2qs">配置端此处为遗漏，请先在「密评测评模板」补齐，或点「重选本组」重新选择。</div>'
@@ -13848,8 +14754,12 @@ function w2sCond(T){
     card = '<div class="w2card"><div class="w2q">⚠ 该分支未配置内容</div><div class="w2qs">配置端此处为遗漏，请先在「密评测评模板」补齐。</div>'
       + '<div style="margin-top:6px"><button class="qbtn" onclick="w2Undo()">重选本组</button></div></div>';
   }
+  const jn = w.jumpNotice;
+  const jumpBanner = jn ? '<div class="w2jmp-box"><span class="jm-i">↪</span><div class="jm-b">已根据第 ' + (jn.fromPi + 1) + ' 组所选分支<b>「' + esc(jn.label) + '」</b>自动跳转至 <b>' + esc(jn.targetTitle) + '</b>'
+    + (jn.skippedCount > 0 ? ('，已直接跳过中间 ' + jn.skippedCount + ' 个段落（' + esc(jn.skippedNames.join('、')) + '）') : '') + '。</div>'
+    + '<button class="qbtn" onclick="w2StepPi(' + jn.fromPi + ')">↩ 返回第 ' + (jn.fromPi + 1) + ' 组重选</button></div>' : '';
   const notice = w.skipNotice ? '<div class="notice g" style="margin-bottom:8px"><span class="ii">✓</span><div>' + esc(w.skipNotice) + '</div></div>' : '';
-  return '<div class="w2pbar">' + chips + '</div>' + crumb + notice + card;
+  return '<div class="w2pbar">' + chips + '</div>' + crumb + jumpBanner + notice + card;
 }
 /* ---- ② 密钥管理 ---- */
 function w2sKey(T){
@@ -13911,30 +14821,158 @@ function w2sQuant(T){
     + '<table class="qtab"><thead><tr><th>DAK</th><th>符合情况</th><th>评分</th><th>是否可修正</th><th>修正情况</th><th>适用情况</th></tr></thead><tbody>' + mxRows + '</tbody></table>'
     + '<div class="qhint">DAK：√ 满足 / × 不满足 / / 不适用。各级别 6 种 DAK 规则由配置端「量化评估」统一维护。</div></div>';
 }
-/* ---- ④ 图片上传：点击直接上传 + Ctrl+C/V 复制粘贴 ---- */
+/* ---- ④ 图片上传：点击直接上传 + Ctrl+C/V 复制粘贴 + 图库图片选择 ---- */
 function w2sImg(T){
   const w = S.w2, list = w2RecImgs(), items = T.img.items || [];
   const meta = n => items.find(x => x.name === n) || { name:n, desc:'', scope:'对象级', need:'必传' };
+  const jsStr = s => esc(String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
   const cards = list.map(n => {
     const m = meta(n), key = 'w2:' + n, im = S.imgs[key], del = w.imgDel && w.imgDel[n];
-    const has = im && !del, sel = w.sel === n;
-    return '<div class="w2img' + (sel ? ' sel' : '') + '" title="点选后可用 Ctrl+V 粘贴图片" onclick="w2SelImg(\'' + esc(n) + '\')">'
+    const has = im && !del, sel = w.sel === n, qn = jsStr(n);
+    return '<div class="w2img' + (sel ? ' sel' : '') + '" title="点选后可用 Ctrl+V 粘贴图片" onclick="w2SelImg(\'' + qn + '\')">'
       + '<div class="lb" title="' + esc(m.desc || n) + '">' + (m.need === '必传' ? '<span style="color:#C53030">*</span>' : '') + esc(n) + '</div>'
-      + '<div class="bx" onclick="event.stopPropagation();w2PickImg(\'' + esc(n) + '\')">'
+      + '<div class="bx" onclick="event.stopPropagation();w2PickImg(\'' + qn + '\')">'
       + (del ? '<span class="ms">已删除</span>' : has ? '<img src="' + im + '">' : '<span class="up">⬆<br>点击上传</span>') + '</div>'
       + '<div class="ops">'
-      + (has ? '<button class="qbtn" style="padding:1px 7px;font-size:10px" onclick="event.stopPropagation();w2PickImg(\'' + esc(n) + '\')">重新上传</button>'
-        + '<button class="qbtn" style="padding:1px 7px;font-size:10px" onclick="event.stopPropagation();w2ImgDrop(\'' + esc(n) + '\')">删除</button>' : '')
+      + (has ? '<button class="qbtn" style="padding:1px 6px;font-size:10px" onclick="event.stopPropagation();w2PickImg(\'' + qn + '\')">重新上传</button>'
+        + '<button class="qbtn" style="padding:1px 6px;font-size:10px" onclick="event.stopPropagation();w2ImgDrop(\'' + qn + '\')">删除</button>' : '')
+      + '<button class="qbtn gal" style="padding:1px 6px;font-size:10px" onclick="event.stopPropagation();w2OpenGalPicker(\'' + qn + '\')">图库图片</button>'
       + '</div></div>';
   }).join('');
   const got = list.filter(n => S.imgs['w2:' + n] && !(w.imgDel && w.imgDel[n])).length;
   return '<div class="w2card"><div class="w2q">证据图片（' + list.length + '）</div>'
-    + '<div class="w2qs">点图位或「点击上传」直接选择本地图片；也可在任意地方 Ctrl+C 复制图片后，点选图位再 Ctrl+V 粘贴；页面内已上传的图片同样可 Ctrl+C 复制、Ctrl+V 粘贴到其他图位。</div>'
-    + (list.length ? '<div class="w2imgs">' + cards + '</div>' : '<div class="qselbox">本指标未配置图位</div>')
+    + '<div class="w2qs">仅展示【条件选择】已命中分支描述中包含的图片参数；点图位或「点击上传」选择本地图片，也可点「图库图片」从图库选择证据图片（默认按名称模糊过滤），支持 Ctrl+C / Ctrl+V 粘贴复用。</div>'
+    + (list.length ? '<div class="w2imgs">' + cards + '</div>' : '<div class="qselbox">当前命中的条件分支描述中未包含图片参数，可直接进入下一步</div>')
     + '<div class="qhint" style="margin-top:9px">已上传 ' + got + ' / ' + list.length + ' · 粘贴目标：'
     + '<b style="color:#2B6CF6">' + esc(w2PasteTarget() || '—') + '</b>（蓝框选中的图位，未选时默认第一个空图位）</div>'
     + '</div>'
     + '<div class="w2card"><div class="w2q">上传结果会进入测评记录</div><div class="w2qs">记录正文中的 #图位名# 会替换为对应图片；删除的图位在记录中记为「本次未提供」。</div></div>';
+}
+/* 获取图库图片：filterByName=true 时按图片名称模糊过滤（默认），false 时返回全部图库图片 */
+function w2GalleryByName(targetName, filterByName){
+  const w = S.w2;
+  const useFilter = filterByName !== false;
+  const target = String(targetName || '').trim().toLowerCase();
+  if(useFilter && !target) return [];
+  const curKey = w ? rowKey(w.tid, w.oid) : '';
+  const curLayer = (w && w2L() && w2L().name) || '';
+  const out = [], seen = {};
+  const collectRow = (k, r, prio) => {
+    if(!r) return;
+    const parts = String(k || '').split('@');
+    const indId = parts[0] || '', objId = parts[1] || r.objId || '';
+    const rLayer = r.layerName || ((layerOfInd(indId) || {}).name || '');
+    syncRowGallery(r, rLayer);
+    const obj = findObj(objId);
+    const ind = findInd(indId);
+    const srcLabel = [obj ? obj.name : objId, r.indName || (ind && ind.name) || ''].filter(Boolean).join(' · ');
+    (r.gallery || []).forEach(g => {
+      if(!g) return;
+      const gName = String(g.name || '').trim();
+      const gn = gName.toLowerCase();
+      let matchRank = 0;
+      if(useFilter){
+        if(!gn) return;
+        if(gn === target) matchRank = 0;
+        else if(gn.indexOf(target) >= 0) matchRank = 1;
+        else if(target.indexOf(gn) >= 0) matchRank = 2;
+        else return;
+      }
+      const src = evGalThumb(g);
+      const dedupKey = gName + '|' + src;
+      if(!src || seen[dedupKey]) return;
+      seen[dedupKey] = 1;
+      out.push({ id:g.id || '', name:gName, layer:g.layer || rLayer, src, source:srcLabel, _rank:matchRank, _prio:prio, _idx:out.length });
+    });
+  };
+  const keys = Object.keys(S.rows || {});
+  /* 优先当前行 -> 同安全层面 -> 其它层面 */
+  if(curKey && S.rows[curKey]) collectRow(curKey, S.rows[curKey], 0);
+  keys.forEach(k => {
+    if(k === curKey) return;
+    const r = S.rows[k];
+    const rLayer = (r && r.layerName) || ((layerOfInd(k.split('@')[0]) || {}).name || '');
+    if(curLayer && rLayer === curLayer) collectRow(k, r, 1);
+  });
+  keys.forEach(k => {
+    if(k === curKey) return;
+    const r = S.rows[k];
+    const rLayer = (r && r.layerName) || ((layerOfInd(k.split('@')[0]) || {}).name || '');
+    if(!curLayer || rLayer !== curLayer) collectRow(k, r, 2);
+  });
+  if(useFilter){
+    out.sort((a, b) => (a._rank - b._rank) || (a._prio - b._prio) || (a._idx - b._idx));
+  }
+  return out;
+}
+function w2OpenGalPicker(slotName){
+  const w = S.w2; if(!w) return;
+  w.sel = slotName;
+  w._galSlot = slotName;
+  w._galFilter = true;            /* 默认勾选按图片名称模糊过滤 */
+  w2RenderGalPicker();
+}
+function w2ToggleGalFilter(checked){
+  const w = S.w2; if(!w) return;
+  w._galFilter = !!checked;
+  w2RenderGalPicker();
+}
+function w2RenderGalPicker(){
+  const w = S.w2; if(!w || !w._galSlot) return;
+  const slotName = w._galSlot;
+  const useFilter = w._galFilter !== false;
+  const T = w2T(), o = findObj(w.oid) || OBJECTS[0];
+  const list = w2GalleryByName(slotName, useFilter);
+  w._galList = list;
+  const zoomIc = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>';
+  const body = list.length
+    ? '<div class="ev-gal-grid">' + list.map((it, idx) =>
+        '<div class="ev-gal-card w2gal-card" onclick="w2PickFromGallery(' + idx + ')">'
+        + '<div class="pic"><img src="' + it.src + '" alt="' + esc(it.name) + '"><div class="pick-ov">点击选择并上传</div></div>'
+        + '<div class="meta">'
+        +   '<div class="nm" title="' + esc(it.name) + '">' + esc(it.name) + '</div>'
+        +   '<button type="button" class="ic" title="查看大图" onclick="event.stopPropagation();w2ViewGalItem(' + idx + ')">' + zoomIc + '</button>'
+        +   '<button type="button" class="qbtn p" style="padding:2px 8px;font-size:11px" onclick="event.stopPropagation();w2PickFromGallery(' + idx + ')">选择</button>'
+        + '</div>'
+        + (it.source ? '<div class="src-tag" title="来源：' + esc(it.source) + '">来源：' + esc(it.source) + '</div>' : '')
+        + '</div>'
+      ).join('') + '</div>'
+    : '<div class="muted" style="text-align:center;padding:48px 16px;line-height:1.9">'
+      + (useFilter
+          ? '<div style="font-size:13.5px;color:#33425C;font-weight:600;margin-bottom:4px">图库中暂无名称包含「' + esc(slotName) + '」的图片</div>'
+            + '<div style="font-size:12px">已按图片名称模糊过滤；可取消勾选上方「已按图片名称过滤」查看全部图库图片，<br>或先通过本地上传并回填图片至图库后，再从此处复用选择。</div>'
+          : '<div style="font-size:13.5px;color:#33425C;font-weight:600;margin-bottom:4px">图库中暂无图片</div>'
+            + '<div style="font-size:12px">请先通过本地上传并完成「确认并回填」将图片同步至图库后，再从此处复用选择。</div>')
+      + '</div>';
+  qOpenDialog(
+    '<div class="qdlg w2gal">'
+    + '<div class="w2gal-h">'
+    +   '<div class="t">图库图片</div>'
+    +   '<label class="flt' + (useFilter ? '' : ' off') + '" title="勾选后按当前图位名称模糊过滤图库图片；取消勾选查看全部图库图片">'
+    +     '<input type="checkbox"' + (useFilter ? ' checked' : '') + ' onchange="w2ToggleGalFilter(this.checked)">'
+    +     '<span>' + (useFilter ? '已按图片名称过滤：' : '按图片名称过滤：') + esc(slotName) + '</span>'
+    +   '</label>'
+    +   '<button type="button" class="x" onclick="qCloseDialog()">×</button>'
+    + '</div>'
+    + '<div class="w2gal-b">'
+    +   '<div class="w2gal-sub">当前图位：<b>' + esc(slotName) + '</b> · ' + esc(o.name) + ' · ' + esc(T.name) + ' · ' + (useFilter ? '模糊匹配' : '全部图库') + ' <b>' + list.length + '</b> 张（点击图片即可直接上传）</div>'
+    +   body
+    + '</div>'
+    + '<div class="w2gal-f"><button type="button" class="qbtn" onclick="qCloseDialog()">关闭</button></div>'
+    + '</div>'
+  );
+}
+function w2ViewGalItem(idx){
+  const w = S.w2, it = w && w._galList && w._galList[idx];
+  if(it && it.src && typeof viewImg === 'function') viewImg(it.src);
+}
+function w2PickFromGallery(idx){
+  const w = S.w2; if(!w) return;
+  const slot = w._galSlot, it = w._galList && w._galList[idx];
+  if(!slot || !it || !it.src) return;
+  qCloseDialog();
+  w2SetImg(slot, it.src, true);
+  toast('已从图库选择并上传「' + slot + '」');
 }
 function w2SelImg(name){ S.w2.sel = name; renderWiz2(); }
 function w2PickImg(name){
@@ -14024,17 +15062,19 @@ function w2DocHtml(text){
       last = re.lastIndex; continue;
     }
     const n = m[1] !== undefined ? m[1] : m[3], pv = w2ParVal(n);
-    /* 核查记录：由条件选择命中的描述段拼成，按正文展开而不是当作一个参数块 */
-    if(n === '核查记录' && !(w.edit === n)){
+    /* 核查记录：由条件选择对应段落命中的描述段拼成，按正文展开而不是当作一个参数块 */
+    if((n === '核查记录' || n.indexOf('核查记录:') === 0) && !(w.edit === n)){
+      const pid = n.indexOf('核查记录:') === 0 ? n.slice(5) : '';
       const ov = w.params[n] != null && w.params[n] !== '';
       if(ov){
         out.push('<span class="w2ovr" title="已手工改写，点「改写」可再改">' + esc(String(w.params[n])).replace(/\n/g, '<br>') + '</span>');
       } else {
-        const hits = w2HitDescs();
+        const hits = pid ? w2ParaDescs(pid) : w2HitDescs();
+        const done = pid ? w2ParaDone(pid) : w2AllDone();
         out.push(hits.length ? hits.map(d => w2DocHtml(d.content)).filter(x => x).join('<br>')
-          : '<span class="w2ph miss">' + (w2AllDone() ? '（空描述段，无核查正文）' : '（条件选择尚未完成，暂无核查记录）') + '</span>');
+          : '<span class="w2ph miss">' + (done ? '（空描述段，无核查正文）' : '（条件选择尚未完成，暂无核查记录）') + '</span>');
       }
-      out.push(' <span class="w2lnk" onclick="w2EditRec()">✎ 改写</span>');
+      out.push(' <span class="w2lnk" onclick="w2EditRec(\'' + esc(n) + '\')">✎ 改写</span>');
       last = re.lastIndex; continue;
     }
     if(w.edit === n && !w._ed){                     /* 行内编辑：全篇只出现一个编辑控件 */
@@ -14050,7 +15090,7 @@ function w2DocHtml(text){
     } else if(pv.v === ''){
       out.push('<span class="w2ph miss" title="参数「' + esc(n) + '」尚未维护" onclick="w2EditPar(\'' + esc(n) + '\')">〔' + esc(n) + '〕</span>');
     } else {
-      out.push('<span class="w2ph' + (pv.sys ? ' sys' : '') + '" title="' + esc(n) + '：点击改写' + (pv.sys ? '（默认取前四步结果）' : '') + '"'
+      out.push('<span class="w2ph' + (pv.sys ? ' sys' : '') + '" title="' + esc(n) + '：点击改写' + (pv.sys ? '（默认取前序步骤结果）' : '') + '"'
         + ' onclick="w2EditPar(\'' + esc(n) + '\')">' + esc(pv.v.replace(/\n/g, ' ')) + '</span>');
     }
     last = re.lastIndex;
@@ -14059,24 +15099,31 @@ function w2DocHtml(text){
   return out.join('').replace(/\n/g, '<br>');
 }
 function w2EditPar(name){ S.w2.edit = name; renderWiz2(); w2FocusInl(); }
-/* 改写「核查记录」全文（只影响本次记录，不改配置） */
-function w2EditRec(){
-  const w = S.w2, cur = (w.params['核查记录'] != null && w.params['核查记录'] !== '') ? w.params['核查记录'] : w2Sys()['核查记录'];
-  qOpenDialog('<div class="qdlg"><h4>改写「核查记录」</h4>'
-    + '<div class="qhint">这段文字由「条件选择」命中的描述段自动拼成；改写只影响本次测评记录，不会改后台配置。</div>'
+/* 改写「核查记录」对应段落正文（只影响本次记录，不改配置） */
+function w2EditRec(key){
+  const k = key || '核查记录';
+  const w = S.w2, cur = (w.params[k] != null && w.params[k] !== '') ? w.params[k] : (w2Sys()[k] || '');
+  w._editRecKey = k;
+  const pid = k.indexOf('核查记录:') === 0 ? k.slice(5) : '';
+  const pi = pid ? w2ParaIdxByPid(pid) : -1;
+  const lab = pi >= 0 ? qCondParaTitle(w2T().paragraphs[pi], pi) : '核查记录';
+  qOpenDialog('<div class="qdlg"><h4>改写「' + esc(lab) + '」</h4>'
+    + '<div class="qhint">这段文字由「条件选择」对应段落命中的描述段自动拼成；改写只影响本次测评记录，不会改后台配置。</div>'
     + '<textarea id="w2rectx" rows="9" style="width:100%;border:1px solid #E1E9F5;border-radius:6px;padding:8px 10px;font-size:12px;line-height:1.85;font-family:inherit;color:#33425C;resize:vertical">' + esc(cur) + '</textarea>'
     + '<div class="foot"><button class="qbtn" onclick="qCloseDialog()">取消</button>'
     + '<button class="qbtn" onclick="w2RecReset()">恢复自动生成</button>'
     + '<button class="qbtn p" onclick="w2RecSave()">保存改写</button></div></div>');
 }
 function w2RecSave(){
+  const k = (S.w2 && S.w2._editRecKey) || '核查记录';
   const el = $('#w2rectx'), v = el ? String(el.value) : '';
-  S.w2.params['核查记录'] = v;
+  S.w2.params[k] = v;
   qCloseDialog(); renderWiz2();
   toast('已改写核查记录（仅本次测评记录）');
 }
 function w2RecReset(){
-  try{ delete S.w2.params['核查记录']; }catch(e){ S.w2.params['核查记录'] = ''; }
+  const k = (S.w2 && S.w2._editRecKey) || '核查记录';
+  try{ delete S.w2.params[k]; }catch(e){ S.w2.params[k] = ''; }
   qCloseDialog(); renderWiz2();
   toast('已恢复为按「条件选择」自动生成的核查记录');
 }
@@ -14123,13 +15170,33 @@ function w2CopyFallback(txt, done){
     document.body.removeChild(ta); done();
   }catch(e){ toast('当前环境不支持自动复制，请手动选择文本', true); }
 }
+function w2HasSelectedDak(){
+  const w = S.w2;
+  if(!w || !w.quant) return false;
+  /* 仅当弹窗中展示过量化评估并选择 DAK 时，才展示并回填 DAK / 评分 / 符合情况 */
+  return QVISIBLE_STEPS.indexOf(2) >= 0 || !!(w.quant.manualDak && DAK_RULE[w.quant.dak]);
+}
 function w2sRec(T){
   const w = S.w2, q = w2Quant(), list = w2RecImgs();
+  const hasDak = w2HasSelectedDak();
   const got = list.filter(n => S.imgs['w2:' + n] && !(w.imgDel && w.imgDel[n]));
   const lost = list.length - got.length;
-  const paras = T.rec.paras || [];
+  const paras = w2ActiveRecParas(T);
   let miss = 0;
-  paras.forEach(p => { const re = /〔([^〕]+)〕/g; let m; while((m = re.exec(w2ParaSrc(p)))) if(!w2ParVal(m[1]).v) miss++; });
+  paras.forEach(p => {
+    const src = w2ParaSrc(p);
+    const chunks = [];
+    const mChk = src.match(/^〔核查记录(?::([^〕]+))?〕$/);
+    if(mChk){
+      const pid = mChk[1] || '';
+      const key = pid ? ('核查记录:' + pid) : '核查记录';
+      if(w.params && w.params[key] != null && String(w.params[key]).trim() !== '') chunks.push(String(w.params[key]));
+      else (pid ? w2ParaDescs(pid) : w2HitDescs()).forEach(d => chunks.push(String(d.content || '')));
+    } else {
+      chunks.push(src);
+    }
+    chunks.forEach(c => { const re = /〔([^〕]+)〕/g; let m; while((m = re.exec(c))) if(!w2ParVal(m[1]).v) miss++; });
+  });
   const blank = paras.filter(p => !w2ParaSrc(p).trim()).length;
   w._ed = false;                                   /* 行内编辑控件只在全篇出现一次 */
   const rows = paras.map((p, i) => {
@@ -14141,33 +15208,91 @@ function w2sRec(T){
       + '</div></div>';
   }).join('');
   const conclCls = q.concl === '符合' || q.concl === '不适用' ? 'g' : 'y';
-  return '<div class="w2dh"><div class="no">5</div><div style="flex:1">'
+  const curDak = hasDak ? q.dak : '待确认';
+  const rule = hasDak ? (DAK_RULE[q.dak] || { ra:[], rk:[] }) : { ra:[], rk:[] };
+  const formulaMap = {
+    '√√√': '固定 1.00 分（无需选择 Ra / Rk）',
+    '√√×': '评分公式：0.5 × Rk',
+    '√×√': '评分公式：0.5 × Ra',
+    '√××': '评分公式：0.25 × Ra × Rk',
+    '×//':  '固定 0.00 分（无需选择 Ra / Rk）',
+    '///':  '不适用，不计分'
+  };
+  const scoreCls = q.score == null ? '' : (q.score >= 1 ? '' : (q.score > 0 ? 's2' : 's0'));
+  const scoreValHtml = !hasDak
+    ? '<span class="muted">—（选择 DAK 后自动计算）</span>'
+    : '<div class="w2dak-score">'
+      + (q.score == null
+          ? '<span><span class="na">N/A</span><span class="su">不计分</span></span>'
+          : '<span class="score2 ' + scoreCls + '">' + Number(q.score).toFixed(2) + '</span>')
+      + ((rule.ra.length || rule.rk.length)
+          ? '<div class="w2dak-facs">'
+            + (rule.ra.length ? facRowHtml('Ra', rule.ra, q.ra == null ? 1 : q.ra, 'w2SetRecFac(\'ra\',') : '')
+            + (rule.rk.length ? facRowHtml('Rk', rule.rk, q.rk == null ? 1 : q.rk, 'w2SetRecFac(\'rk\',') : '')
+            + '</div>'
+          : '')
+      + '</div>';
+  const conclValHtml = hasDak
+    ? '<span class="concl-ro">' + conclBadge(q.concl) + (q.dak === '///' ? '<span class="ti">不计分</span>' : '') + '</span>'
+    : '<span class="muted">待确认</span>';
+  const dakSumPreview = hasDak ? dakSummaryText(q.dak) : '';
+  const dakPanel = '<div class="w2dak-box">'
+    + '<div class="w2dak-hd"><span class="t"><i></i>DAK 判定与评分</span>'
+    + '<span class="f">' + (hasDak ? (formulaMap[q.dak] || '') : '选择 DAK 后自动联动评分（含 Ra / Rk）与符合情况，确认后一并回填至列表') + '</span></div>'
+    + '<div class="w2dak-grid">'
+    +   '<div class="w2dak-item"><span class="lb">DAK 选择</span>'
+    +     '<select class="dak-sel' + (hasDak ? '' : ' todo') + '" onchange="w2SetRecDak(this.value)">'
+    +       DAK_OPTS.map(v => '<option value="' + v + '"' + (curDak === v ? ' selected' : '') + '>' + v + '</option>').join('')
+    +     '</select></div>'
+    +   '<div class="w2dak-item"><span class="lb">评分（Ra / Rk）</span>' + scoreValHtml + '</div>'
+    +   '<div class="w2dak-item"><span class="lb">符合情况</span>' + conclValHtml + '</div>'
+    + '</div>'
+    + (dakSumPreview ? '<div class="w2dak-sum"><b>DAK 对应描述：</b>' + esc(dakSumPreview) + '</div>' : '')
+    + '</div>';
+  const facStr = hasDak ? rowFacTxt({ dak:q.dak, ra:q.ra, rk:q.rk }) : '';
+  const dakChips = hasDak
+    ? ('<b class="p">DAK：' + esc(q.dak) + '</b>'
+      + '<b class="p">评分：' + (q.score == null ? 'N/A' : Number(q.score).toFixed(2)) + (facStr ? '（' + esc(facStr) + '）' : '') + '</b>'
+      + '<b class="' + conclCls + '">符合情况：' + esc(q.concl) + '</b>')
+    : '';
+  return '<div class="w2dh"><div class="no">' + (QVISIBLE_STEPS.indexOf(4) + 1) + '</div><div style="flex:1">'
     + '<div class="t">测评记录生成</div>'
-    + '<div class="s">' + paras.length + ' 段 · ' + (miss ? '<span style="color:#C27016">' + miss + ' 处占位符待补</span>' : '占位符已替换')
-    + ' · 结论与评分取量化结果</div></div></div>'
+    + '<div class="s">已命中 ' + paras.length + ' 段 · ' + (miss ? '<span style="color:#C27016">' + miss + ' 处占位符待补</span>' : '占位符已替换')
+    + (hasDak ? ' · 已选 DAK ' + esc(q.dak) + '（' + esc(q.concl) + '）' : '') + '</div></div></div>'
     + '<div class="w2dbar"><span class="lb">可直接编辑正文（点击橙色参数可改写，点击蓝色图位可查看 / 替换 / 删除）</span>'
     + '<span style="flex:1"></span><button class="qbtn" onclick="w2CopyRec()">复制全文</button></div>'
-    + '<div class="w2doc">' + (rows || '<div class="w2dp"><div class="tx" style="color:#8C9CB3">配置端未维护测评记录段落</div></div>') + '</div>'
+    + '<div class="w2doc">' + (rows || '<div class="w2dp"><div class="tx" style="color:#8C9CB3">当前条件选择未命中含正文段落（空描述段已自动跳过）</div></div>') + '</div>'
+    + dakPanel
     + '<div class="w2chips">'
     + '<b class="' + (miss ? 'y' : 'g') + '"><i>' + (miss ? '!' : '✓') + '</i>' + (miss ? miss + ' 处占位符待补' : '占位符全部替换') + '</b>'
     + '<b class="' + (lost ? 'y' : 'g') + '"><i>' + (lost ? '!' : '✓') + '</i>' + (lost ? lost + ' 处图位未上传（已保留锚点）' : '图位已全部上传') + '</b>'
     + '<b class="' + (blank ? 'y' : 'g') + '"><i>' + (blank ? '!' : '✓') + '</i>' + (blank ? blank + ' 段正文为空' : '段落标记完整') + '</b>'
-    + '<b class="p">DAK：' + esc(q.dak) + '</b>'
-    + '<b class="p">评分：' + Number(q.score).toFixed(2) + '</b>'
-    + '<b class="' + conclCls + '">符合情况：' + esc(q.concl) + '</b>'
+    + dakChips
     + '</div>'
-    + '<div class="w2bn"><em>✓</em><div>确认后自动回填测评列表：<b>DAK、评分、符合情况、结果记录、结果记录照片</b>；结果记录以<b>富文本</b>带入列表，正文可直接编辑、参数可点开改写，确认无误后提交。</div></div>';
+    + '<div class="w2bn"><em>✓</em><div>'
+    + (hasDak
+        ? '确认后自动回填测评列表：<b>DAK、评分（含 Ra / Rk）、符合情况、结果记录、结果记录照片</b>；结果记录以<b>富文本</b>带入列表，正文可直接编辑、参数可点开改写，确认无误后提交。'
+        : '确认后自动回填测评列表：<b>结果记录、结果记录照片</b>；如需一并回填 DAK、评分与符合情况，可在上方选择 DAK 与 Ra / Rk，或回填后在列表中选择。')
+    + '</div></div>';
+}
+function w2Prev(){
+  const w = S.w2; if(!w) return;
+  const pos = QVISIBLE_STEPS.indexOf(w.step);
+  w.edit = null; w.sc = 0;
+  w.step = pos > 0 ? QVISIBLE_STEPS[pos - 1] : QVISIBLE_STEPS[0];
+  renderWiz2();
 }
 function w2Next(){
   const w = S.w2;
   if(w.step === 0 && !w2AllDone()){
-    const T = w2T();
-    const i = T.paragraphs.findIndex((p, k) => { const r = w2Resolve(k); return !(r.node && r.node.type === 'desc'); });
+    const T = w2T(), flow = w2ParaFlow();
+    const i = T.paragraphs.findIndex((p, k) => !flow.skipped[k] && !w2IsParaDone(w2Resolve(k)));
     if(i >= 0) w.pi = i;
     renderWiz2(); toast('还有段落未选择完', true); return;
   }
   w.edit = null; w.sc = 0;
-  w.step = Math.min(4, w.step + 1);
+  const pos = QVISIBLE_STEPS.indexOf(w.step);
+  w.step = (pos >= 0 && pos < QVISIBLE_STEPS.length - 1) ? QVISIBLE_STEPS[pos + 1] : QVISIBLE_STEPS[QVISIBLE_STEPS.length - 1];
   renderWiz2();
 }
 function closeWiz2(){ S.w2 = null; S.w2Dlg = null; closeModal(); }
@@ -14199,17 +15324,62 @@ function w2DemoImg(key){
   renderWiz2();
   if(S.w2Dlg === key) w2ImgDlg(seed);
 }
+/* 提取列表中该行已有的 DAK 固定结论段（如：综上所述，密码使用有效，密码算法/技术合规，密钥管理安全。） */
+function rowExtractDakSummary(row){
+  if(!row) return '';
+  if(row.dakSummary && String(row.dakSummary).trim()) return String(row.dakSummary).trim();
+  if(row.html){
+    const box = document.createElement('div');
+    box.innerHTML = row.html;
+    const marked = box.querySelectorAll('[data-dak-summary="1"]');
+    for(let i = marked.length - 1; i >= 0; i--){
+      const t = String(marked[i].textContent || '').trim();
+      if(/^综上所述[，,]/.test(t)) return t;
+    }
+    if(rowHasDak(row)){
+      const els = Array.from(box.children).filter(el => String(el.textContent || '').replace(/\u00a0/g, '').trim());
+      const last = els[els.length - 1];
+      const lt = last ? String(last.textContent || '').trim() : '';
+      if(last && /^(P|DIV)$/.test(last.tagName) && /^综上所述[，,]/.test(lt)) return lt;
+    }
+  }
+  if(row.record && rowHasDak(row)){
+    const lines = String(row.record).split(/\n+/).map(s => s.trim()).filter(Boolean);
+    const last = lines[lines.length - 1] || '';
+    if(/^综上所述[，,]/.test(last)) return last;
+  }
+  return '';
+}
 function w2Confirm(){
   const w = S.w2, T = w2T(), q = w2Quant(), kr = w2KeyRes();
+  const hasDak = w2HasSelectedDak();
   const row = getRow(w.tid, w.oid);
   const L = w2Layer(w.lid) || layerOfInd(w.tid) || findLayer(S.evalLayer);
   const ind = findInd(w.tid);
-  row.status = 'confirmed';
-  row.concl = q.concl || '待确认';
-  row.score = q.score == null ? 0 : q.score;
-  row.dak = q.dak || '√√√';
-  row.record = w2Record();
-  row.html = w2RecordHtml();               /* v6：回填富文本，列表里参数可点改、正文可编辑 */
+  const keepSummary = rowExtractDakSummary(row);
+  const nextHtml = w2RecordHtml();
+  const nextRec = w2Record();
+  row.record = nextRec;
+  row.html = nextHtml;                     /* v6：回填富文本，列表里参数可点改、正文可编辑 */
+  if(hasDak){
+    const fixKey = rowKey(w.tid, w.oid);
+    if(q.dak === '√√√' && S.evFix && S.evFix[fixKey]) delete S.evFix[fixKey];
+    row.status = 'confirmed';
+    const userChanged = !!(w.quant && w.quant.userChangedDak);
+    rowApplyDak(row, q.dak, { ra:q.ra, rk:q.rk }, { syncSummary:userChanged });
+    if(!userChanged && keepSummary) row.dakSummary = dakSummaryText(row.dak) || keepSummary;
+  } else if((w.quant && w.quant.clearedDak) || !rowHasDak(row)){
+    /* 弹窗未选择或清空 DAK 时，不将 DAK / 评分 / 符合情况带入列表 */
+    row.status = 'pending';
+    row.dak = '';
+    row.dakSummary = '';
+    row.score = null;
+    row.concl = '待确认';
+    row.ra = null;
+    row.rk = null;
+  } else if(keepSummary){
+    row.dakSummary = keepSummary;
+  }
   row.edited = false;
   row.at = new Date().toLocaleString('zh-CN', { hour12:false });
   row.tplTitle = T.name;
@@ -14218,10 +15388,13 @@ function w2Confirm(){
   row.indName = (ind && ind.name) || row.indName || '';
   row.layerName = (L && L.name) || row.layerName || '';
   row.objId = w.oid;
-  syncRowGallery(row, row.layerName);      /* 第5步确认回填：测评记录图片同步到行级图库 */
+  syncRowGallery(row, row.layerName);      /* 确认回填：测评记录图片同步到行级图库 */
   S.evalLayer = w.lid; S.evalInd = w.tid;
   closeWiz2(); renderSide(); renderMain();
-  toast('已回填：' + row.concl + ' · ' + (row.score == null ? 'N/A' : Number(row.score).toFixed(2)) + ' · DAK ' + row.dak + ' · ' + row.imgs.length + ' 张照片已同步图库');
+  const facTxt = hasDak ? rowFacTxt(row) : '';
+  toast(hasDak
+    ? ('已回填：' + row.concl + ' · ' + (row.score == null ? 'N/A' : Number(row.score).toFixed(2)) + (facTxt ? '（' + facTxt + '）' : '') + ' · DAK ' + row.dak + ' · ' + row.imgs.length + ' 张照片已同步图库')
+    : ('已回填结果记录' + (row.imgs.length ? ' · ' + row.imgs.length + ' 张照片已同步图库' : '') + (row.dakSummary ? '（下方保留原有 DAK 对应描述）' : '（DAK 请在列表中选择）')));
 }
 /* 一键演示：自动走完 3 条（每条选第一个分支到底） */
 function autoDemo2(){
@@ -14296,7 +15469,7 @@ function openCfgAt(lid, tid, pi, mode){
       render();
     } else if(q.get('mode') === 'config' || q.get('cfg')){
       openCfgAt(q.get('layer') || 'L2', q.get('tid') || null, parseInt(q.get('pi') || '0', 10) || 0, q.get('vm') || 'tree');
-      if(q.get('step')) { S.cfgStep = Math.max(0, Math.min(4, parseInt(q.get('step'), 10) || 0)); renderCfg2(); }
+      if(q.get('step')) { const st = Math.max(0, Math.min(4, parseInt(q.get('step'), 10) || 0)); S.cfgStep = QVISIBLE_STEPS.indexOf(st) >= 0 ? st : QVISIBLE_STEPS[0]; renderCfg2(); }
       if(q.get('tab')) { S.cfgTab = q.get('tab'); S.cfgRtab = q.get('rt') || 'wg'; renderCfg2(); }
       if(q.get('libh')) { S.libH = Math.max(120, Math.min(560, parseInt(q.get('libh'), 10) || 218)); S.libFold = false; renderCfg2(); }
       if(q.get('libfold')) { S.libFold = true; renderCfg2(); }
@@ -14316,7 +15489,8 @@ function openCfgAt(lid, tid, pi, mode){
       S.w2.pi = Math.min(pi, nG - 1);
       if(step >= 2){ w2Params().forEach(p => { if(p.def) S.w2.params[p.name] = p.def; }); }
       if(step >= 3 && !q.get('noupload')){ w2ImgSlots().forEach(p => { S.imgs['w2:' + p.name] = demoImg(p.name); }); }
-      S.w2.step = Math.min(4, step);
+      const wst = Math.min(4, step);
+      S.w2.step = QVISIBLE_STEPS.indexOf(wst) >= 0 ? wst : QVISIBLE_STEPS[0];
       if(q.get('edit')) S.w2.edit = q.get('edit');     /* 直达「正文参数行内编辑」态 */
       renderWiz2();
     }
